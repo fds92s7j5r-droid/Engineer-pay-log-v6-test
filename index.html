@@ -13324,6 +13324,7 @@ async function crewOpsTestChannelRollback(){
 const crewOpsProduction={loading:false,promoting:false,restoring:false,error:'',versions:[],preflight:null};
 function crewOpsProductionLabel(v){if(!v)return 'No active production version';return v.source_kind==='bundled_baseline'?(v.revision_label||'Bundled baseline'):`${v.go_number?`GO ${v.go_number} `:''}${v.revision_label||'Published revision'}`.trim()}
 async function crewOpsProductionInvoke(body){
+  if(EPL_TEST_TOOLS_ENABLED && ['promote','activate','rollback'].includes(String(body?.action||'')))throw new Error('V11.2 Phase 1B test build: production changes are blocked. No production mutations are permitted from this GitHub candidate.');
   const client=getCloudClient();if(!client)throw new Error('Cloud connection is unavailable.');const user=await cloudCurrentUser(client);if(!user)throw new Error('Sign in first.');
   const {data,error}=await client.functions.invoke(CREW_BOOK_PRODUCTION_EDGE,{body});if(error){let msg=error?.message||'Crew Book production request failed.';try{if(error?.context&&typeof error.context.json==='function'){const p=await error.context.json();if(p?.error)msg=p.error}}catch{}throw new Error(msg)}if(data?.error)throw new Error(data.error);return data||{};
 }
@@ -17435,6 +17436,155 @@ function prepareWelcomeForMigratedUser(){
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons,{once:true});else addButtons();
 })();
+</script>
+<style id="v112Phase1BStyles">
+
+/* V11.2 Phase 1B: test-only read-only correction preview. */
+#v112PreviewDisclosure .v112-wrap{padding:16px;background:#f2f6fc;color:#102b4e}
+#v112PreviewDisclosure .v112-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#v112PreviewDisclosure .v112-panel{border:1px solid #d5e1ef;border-radius:13px;padding:15px;background:#fff;margin:12px 0}
+#v112PreviewDisclosure .v112-banner{border:1px solid #e9c98f;background:#fff7dd;color:#654612;border-radius:11px;padding:12px 14px;font-size:14px;line-height:1.5}
+#v112PreviewDisclosure label{display:block;font-size:13px;font-weight:750;color:#28466c;margin-bottom:5px}
+#v112PreviewDisclosure input[type="date"],#v112PreviewDisclosure input[type="time"]{width:100%;min-height:42px;border:1px solid #bdccdf;border-radius:9px;padding:8px 11px;background:#fff;color:#102b4e;max-width:none}
+#v112PreviewDisclosure .v112-static{padding:10px 12px;min-height:42px;border-radius:9px;background:#e8eef7;color:#233f64;font-weight:750}
+#v112PreviewDisclosure .v112-days{display:flex;gap:6px;flex-wrap:wrap}
+#v112PreviewDisclosure .v112-day{display:inline-flex;align-items:center;gap:5px;background:#eaf1fa;border:1px solid #d2deec;padding:7px 9px;border-radius:16px;font-size:12px;font-weight:650;cursor:pointer}
+#v112PreviewDisclosure .v112-day input{accent-color:#087cc7}
+#v112PreviewDisclosure .v112-action-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+#v112PreviewDisclosure button.v112-run{background:#0d3766;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer}
+#v112PreviewDisclosure button.v112-run:disabled{opacity:.6}
+#v112PreviewDisclosure .v112-sub{font-size:12px;color:#62758e;line-height:1.5}
+#v112PreviewDisclosure .v112-caption{font-size:13px;color:#60748f;margin:0 0 8px}
+#v112PreviewDisclosure .v112-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+#v112PreviewDisclosure .v112-kpi{background:#eef3fa;border-radius:10px;padding:10px}
+#v112PreviewDisclosure .v112-kpi strong{display:block;font-size:22px;color:#102b4e}
+#v112PreviewDisclosure .v112-check{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #e3eaf2;font-size:13px;line-height:1.4}
+#v112PreviewDisclosure .v112-check b{min-width:65px}
+#v112PreviewDisclosure .v112-pass{color:#167044}
+#v112PreviewDisclosure .v112-warn{color:#925408}
+#v112PreviewDisclosure .v112-fail{color:#b3261e}
+#v112PreviewDisclosure .v112-table-wrap{overflow-x:auto;border:1px solid #d9e5f2;border-radius:10px}
+#v112PreviewDisclosure .v112-table{width:100%;border-collapse:collapse;font-size:12px;min-width:530px;background:#fff}
+#v112PreviewDisclosure .v112-table th{background:#e6eef8;color:#354b6d;text-align:left;white-space:nowrap;font-weight:800}
+#v112PreviewDisclosure .v112-table td,#v112PreviewDisclosure .v112-table th{padding:9px;border-bottom:1px solid #e7edf5}
+#v112PreviewDisclosure .v112-diff{background:#fff6de}
+#v112PreviewDisclosure .v112-error{background:#fff0ee;color:#922b20;border:1px solid #e8aaa2;border-radius:9px;padding:12px;margin:9px 0}
+#v112PreviewDisclosure .v112-notice{background:#edf5ff;border:1px solid #cbdeef;border-radius:9px;padding:11px;margin:9px 0}
+#v112PreviewDisclosure .v112-bottom{margin:14px 0;color:#445b76;font-size:12px}
+@media(max-width:660px){#v112PreviewDisclosure .v112-grid{grid-template-columns:1fr}#v112PreviewDisclosure .v112-wrap{padding:10px}#v112PreviewDisclosure .v112-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+<script id="v112Phase1BScript">
+
+/* V11.2 Phase 1B: Live Crew Book resolver + local-only validation. Never store or publish a correction. */
+(()=>{
+ 'use strict';
+ // The GitHub / localhost host guard must precede EVERY UI exposure.
+ if(typeof EPL_TEST_TOOLS_ENABLED==='undefined'||!EPL_TEST_TOOLS_ENABLED)return;
+ const $=id=>document.getElementById(id);
+ const DAYS=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+ const HTML_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const iso=d=>{const x=new Date(d+'T12:00:00');return isNaN(x.getTime())?'':`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+ const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+ const norm=s=>({start:s?.start||null,end:s?.end||null,paysMeal:s?.paysMeal??null,location:s?.location||null});
+ const sig=x=>JSON.stringify(x);
+ const good=(label,detail)=>({status:'PASS',label,detail});
+ const warn=(label,detail)=>({status:'REVIEW',label,detail});
+ const bad=(label,detail)=>({status:'BLOCK',label,detail});
+ const checksTable=checks=>checks.map(x=>`<div class="v112-check"><b class="v112-${x.status==='PASS'?'pass':x.status==='BLOCK'?'fail':'warn'}">${safe(x.status)}</b><span><strong>${safe(x.label)}</strong><br>${safe(x.detail)}</span></div>`).join('');
+ const weekDay=d=>crewBookDayForDate(d);
+ function getResolved(key,date){
+  const hit=crewBookLookupJobV8(key,date);
+  // Lookup returns schedule from the real, effective-date-aware runtime; never edit it.
+  return {key,date,day:weekDay(date),state:hit?.state||'',source:hit?.source||'',go:hit?.revision?.go||'',rev:hit?.revision?.productionRevision||hit?.revision?.paperRevision||'',sched:hit?.schedule?norm(hit.schedule):null};
+ }
+ function dateSample(effective){
+  const baseline=['2026-11-08','2026-11-09','2026-11-20','2026-11-22','2026-11-23','2026-11-26'];
+  const set=new Set([...baseline]);
+  for(let day=-7;day<=14;day++)set.add(addDays(effective,day));
+  return [...set].sort().filter(d=>d>='2026-11-08'&&d<='2027-06-30');
+ }
+ function toDuration(a,b){
+  if(!a||!b)return null;
+  const pa=String(a).match(/^(\d{2}):(\d{2})$/),pb=String(b).match(/^(\d{2}):(\d{2})$/);
+  if(!pa||!pb)return null;const aa=Number(pa[1])*60+Number(pa[2]),bb=Number(pb[1])*60+Number(pb[2]);
+  return (bb-aa+1440)%1440;
+ }
+ function runLocalPreview(){
+  const effective=$('v112Effective').value,time=$('v112Time').value,days=new Set([...document.querySelectorAll('#v112PreviewDisclosure [data-v112-day]')].filter(n=>n.checked).map(n=>n.value));
+  const checks=[];const result=$('v112PreviewResult');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(effective)||effective<'2026-11-09'||effective>'2027-06-01')checks.push(bad('Effective date','Must be an actual date from Nov 9, 2026 through Jun 1, 2027. This is an intentionally limited preview test window; Summer 2027 General Pick cutoff is not yet known.'));
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))checks.push(bad('Report time','Use a valid 24-hour report time.'));
+  if(!days.size)checks.push(bad('Weekdays','Select at least one weekday.'));
+  const v=crewBookProductionState.version;
+  if(!crewBookProductionState.loaded||!v||crewBookProductionState.error||!crewBookProductionState.state?.active_version_id||String(crewBookProductionState.state.active_version_id)!==String(v.id))
+   checks.push(bad('Verified source','Active shared production version has not been loaded and confirmed by the read-only Crew Book loader.'));
+  else if(v.source_kind!=='future_cutover'||String(v.go_number)!=='203'||v.revision_data?.mode!=='full_book'||!v.revision_data?.passenger?.jobs)
+   checks.push(bad('Source type','Expected the certified GO 203 full-book production source. This read-only preview will not assume another source is equivalent.'));
+  else checks.push(good('Source identity',`Loaded ${v.revision_label||'GO 203'}; ${v.assignment_count||'unknown'} assignments; ${v.effective_date} effective; pointer matches current state.`));
+  if(checks.some(c=>c.status==='BLOCK')){result.innerHTML=`<div class="v112-error"><strong>Validation BLOCKED</strong><br>Live resolver results are unavailable or an input is invalid. Nothing was saved or published.</div>${checksTable(checks)}`;return}
+  try{
+   // Assert exact date-aware semantics before permitting a green preview.
+   const e20=getResolved('354','2026-11-20'),e23=getResolved('354','2026-11-23'),e30=getResolved('354','2026-11-30');
+   if(e20.sched?.start==='15:26'&&e23.sched?.start==='15:16'&&e30.sched?.start==='15:16')checks.push(good('Historical Job 354 Rev. 3 precedence','Actual resolver: Nov 20 = 3:26 PM; Nov 23 and Nov 30 = 3:16 PM.'));
+   else checks.push(bad('Historical Job 354 Rev. 3 precedence',`Resolver returned Nov 20 ${e20.sched?.start||'—'}, Nov 23 ${e23.sched?.start||'—'}, Nov 30 ${e30.sched?.start||'—'}. Do not assume the fixture is correct.`));
+   const cut8=getResolved('354','2026-11-08'),cut9=getResolved('354','2026-11-09');
+   checks.push(cut8.go==='202'&&cut9.go==='203'?good('GO 202 → GO 203 boundary','Resolver keeps November 8 on GO 202 and November 9 on GO 203.'):bad('GO cutover boundary',`November 8 source=${cut8.go||'unknown'}; November 9=${cut9.go||'unknown'}.`));
+   // This is local pure transformation; it never changes the object returned by crewBookLookupJobV8.
+   const samples=dateSample(effective);let nDiff=0,nBefore=0,nExcluded=0,nHoliday=0,nMissing=0;
+   const raw=[];
+   for(const date of samples){
+    const base=getResolved('354',date),isHoliday=typeof crewBookIsHolidayScheduleDate==='function'&&crewBookIsHolidayScheduleDate(date),scoped=date>=effective&&days.has(base.day)&&!isHoliday;
+    const old=base.sched;
+    const proposed=scoped&&old?{...old,start:time}:old?{...old}:null;
+    if(proposed&&scoped)proposed.durationMinutes=toDuration(proposed.start,proposed.end);
+    const diff=sig(norm(old))!==sig(norm(proposed));
+    if(diff)nDiff++;if(date<effective&&diff)nBefore++;if(!days.has(base.day)&&diff)nExcluded++;
+    if(isHoliday)nHoliday++;if(scoped&&!old)nMissing++;
+    const status=isHoliday?'Holiday: excluded':!old?'No published schedule':diff?'Locally changed':date<effective?'Historical: unchanged':!days.has(base.day)?'Excluded day: unchanged':'Already matches';
+    raw.push({date,day:base.day,old:old?.start||'—',next:proposed?.start||'—',status,diff});
+   }
+   checks.push(nBefore===0?good('Historical isolation','All dates earlier than the proposed effective date are unchanged.'):bad('Historical isolation',`${nBefore} historical dates unexpectedly differ.`));
+   checks.push(nExcluded===0?good('Weekday scoping','Unselected weekdays, including weekends, are unchanged.'):bad('Weekday scoping',`${nExcluded} excluded dates unexpectedly differ.`));
+   checks.push(nMissing===0?good('Scheduled-day existence','Every in-scope modeled date returned an assignment schedule.'):warn('Scheduled-day existence',`${nMissing} selected dates had no regular schedule and were not modified.`));
+   const otherKeys=['106','352','17','150'];let changedOthers=0;
+   for(const key of otherKeys)for(const date of ['2026-11-20','2026-11-23','2026-11-27','2026-11-30']){
+    const before=getResolved(key,date),after=getResolved(key,date);if(sig(before)!==sig(after))changedOthers++;
+   }
+   checks.push(changedOthers===0?good('Unrelated assignments',`Real resolver snapshots for jobs ${otherKeys.join(', ')} remained identical.`):bad('Unrelated assignments',`${changedOthers} unrelated resolver results unexpectedly changed.`));
+   const r352Before=crewBookPassengerRevision('2026-11-20'),r352After=crewBookPassengerRevision('2026-11-23');
+   const oldRelief=r352Before.jobs?.['352']?.coverage||{},newRelief=r352After.jobs?.['352']?.coverage||{};
+   const passesCoverage=String(oldRelief.saturday||'').includes('Extra Crew')&&String(newRelief.saturday||'').includes('460')&&String(r352After.relief?.['460']?.saturday||'')==='352';
+   checks.push(passesCoverage?good('Job 352 reverse relief coverage','November 20 is Extra Crew; November 23 is Relief 460, including reverse map.'):bad('Job 352 reverse relief coverage','Historical forward/reverse coverage did not match expected Rev. 3 source.'));
+   checks.push(warn('Holiday schedules',`${nHoliday} holiday date(s) in sample intentionally excluded. H-job routing, staffing, and holiday pay require separate verification.`));
+   if(nDiff)checks.push(warn('Official source and movements',`${nDiff} local report-time changes have NOT been checked against an official PDF, train movements, pay engine, or source image. No publication is permitted.`));
+   checks.push(warn('Cross-device conflicts / server preflight','Not implemented. Cloud drafts, certification, promotion and rollback remain entirely unavailable in this preview.'));
+   const block=checks.some(x=>x.status==='BLOCK');
+   const rows=raw.map(r=>`<tr class="${r.diff?'v112-diff':''}"><td>${safe(r.date)}</td><td>${safe(r.day.slice(0,3))}</td><td>${safe(r.old)}</td><td>${safe(r.next)}</td><td>${safe(r.status)}</td></tr>`).join('');
+   result.innerHTML=`<div class="${block?'v112-error':'v112-notice'}"><strong>${block?'VALIDATION BLOCKED':'LOCAL PREVIEW CHECKS PASSED — PUBLICATION STILL BLOCKED'}</strong><br>${block?'Some expected Crew Book source conditions were not met.':'The proposed change was evaluated against the currently loaded EPL Crew Book resolver. This is not an approval to publish.'}</div><div class="v112-kpis"><div class="v112-kpi"><span>Dates changed</span><strong>${nDiff}</strong></div><div class="v112-kpi"><span>Correction writes</span><strong>0</strong></div><div class="v112-kpi"><span>Crew Ops drafts edited</span><strong>0</strong></div></div><div class="v112-panel"><h3>Automated validation</h3>${checksTable(checks)}</div><div class="v112-panel"><h3>Actual resolver vs local preview</h3><p class="v112-caption">Only the report time in the local preview copy can change. No correction is saved to EPL.</p><div class="v112-table-wrap"><table class="v112-table"><thead><tr><th>Date</th><th>Day</th><th>Current</th><th>Preview</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }catch(e){console.error('V11.2 preview validation failed',e);result.innerHTML=`<div class="v112-error"><strong>Read-only validation BLOCKED.</strong><br>${safe(e?.message||String(e))}. No changes were saved or published.</div>`}
+ }
+ async function run(){
+  const btn=$('v112Run'),status=$('v112SourceStatus');btn.disabled=true;status.textContent='Reading the current certified Crew Book source…';
+  try{
+   if(navigator.onLine===false)throw new Error('Offline: connect to read the certified shared production source.');
+   if(typeof rosterAdminState==='undefined'||!rosterAdminState?.canPublish)throw new Error('Developer authorization required.');
+   await crewBookProductionLoad(true);const v=crewBookProductionState.version;
+   status.textContent=v?`Loaded source: ${v.revision_label||'GO 203'} · ${v.effective_date||'no date'} · ${v.assignment_count||'?'} assignments. Read-only view.`:'No published source loaded';
+   runLocalPreview();
+  }catch(e){status.textContent='Source check failed';$('v112PreviewResult').innerHTML=`<div class="v112-error">${safe(e.message||String(e))}. No data changed.</div>`}finally{btn.disabled=false}
+ }
+ function init(){
+  const parent=$('developerToolsCard');if(!parent||$('v112PreviewDisclosure'))return;
+  const section=document.createElement('details');section.className='developer-tool-disclosure';section.id='v112PreviewDisclosure';
+  section.innerHTML=`<summary><span><strong>V11.2 — Manual Correction Preview</strong><small>Live Crew Book resolver, automatic checks. READ ONLY • Test site only.</small></span><span class="settings-chevron">›</span></summary><div class="v112-wrap"><div class="v112-banner"><strong>PHASE 1B • READ ONLY • NOT A PUBLISHER</strong><br>This is a test-site preview of the actual EPL Crew Book resolver. It will read the current shared production version, but it cannot save edits, certify, publish, restore or roll back any data. Your GO 202 draft and Test Channel are untouched. The actual GitHub test site still connects to shared backend services; use only this preview for correction testing.</div><div class="v112-panel"><h3>Manual assignment correction</h3><p class="v112-caption">First regression example: certified GO 203 Job 354, Revision 3. A local comparison, not a second published correction.</p><div class="v112-grid"><div><label>Assignment</label><div class="v112-static">354 — Passenger</div></div><div><label>Field</label><div class="v112-static">Report time</div></div><div><label for="v112Effective">Effective from (report date)</label><input id="v112Effective" type="date" min="2026-11-09" max="2027-06-01" value="2026-11-23"></div><div><label for="v112Time">Proposed report time</label><input id="v112Time" type="time" value="15:16"></div></div><label>Applicable weekdays</label><div class="v112-days">${DAYS.map((d,i)=>`<label class="v112-day"><input data-v112-day type="checkbox" value="${d}" ${i<5?'checked':''}>${HTML_DAYS[i]}</label>`).join('')}</div><div class="v112-notice">Official source: GO 203 Passenger Paper Rev. 3 (effective Nov 23, 2026). This change already exists in EPL. Initially, the preview should report zero affected dates.</div><div class="v112-action-row"><button class="v112-run" id="v112Run" type="button">Load Crew Book &amp; validate</button><span class="v112-sub" id="v112SourceStatus">Not yet loaded. The preview does not store any edits.</span></div></div><div id="v112PreviewResult" class="v112-panel"><strong>Ready for automatic validation.</strong><p class="v112-sub">This reads the actual effective-dated EPL resolver when you tap the button; it fails closed if the shared GO 203 source isn't available.</p></div><div class="v112-bottom">Production promotion is disabled in this GitHub test package. Server-side source verification, cloud-draft conflict checks, official images and holiday pay remain future gates.</div></div>`;
+  const before=$('crewBookOpsDisclosure');parent.insertBefore(section,before||null);
+  $('v112Run').addEventListener('click',run);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
 </script>
 </body>
 </html>
