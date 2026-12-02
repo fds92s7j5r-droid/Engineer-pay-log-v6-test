@@ -3636,7 +3636,7 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
           <label class="check"><input id="unscheduledOTFlag" type="checkbox" onchange="toggleUnscheduledOT();calculatePreview()"> Unscheduled Overtime</label>
           <div id="unscheduledOTFields" class="claim-detail" style="display:none">
             <div class="field full"><label>Crew Book Release Time</label><input id="crewBookReleaseTime" type="time" onchange="calculatePreview()"></div>
-            <div class="readonly-info" style="margin-top:8px"><div class="muted">Unscheduled OT Claimed</div><strong id="unscheduledOTPreview">—</strong><div class="muted" style="margin-top:2px">Time beyond the later of Crew Book release or 8 hours on duty. Write this amount on your time slip.</div></div>
+            <div class="readonly-info" style="margin-top:8px"><div class="muted">Unscheduled OT Claimed</div><strong id="unscheduledOTPreview">—</strong><div class="muted" style="margin-top:2px"><span id="unscheduledOTThresholdHint">Time beyond the later of Crew Book release or 8 hours on duty.</span> Verify the claimed time before writing your time slip.</div></div>
           </div>
         </div>
         
@@ -3737,6 +3737,7 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
             <div class="time-slip-claim-code-panel">
               <div class="subhead">Claim Type / Code</div>
               <p class="time-slip-claim-code-lead">EPL calculates supported claims. For a partial denial, enter the time denied from the letter.</p>
+              <p class="notice trainee-only" style="margin:6px 0">Trainee claims: track meals (03), unscheduled overtime (05) and night differential (13). Enter claimed time when no reliable estimate is available. Confirm your actual claim with payroll; tracking alone does not add pay to the shift.</p>
               <div id="timeSlipClaimCodeRows" class="time-slip-claim-rows"></div>
               <div id="timeSlipClaimOutcomePreview" class="time-slip-status-hint" aria-live="polite"></div>
               <div class="time-slip-status-hint"><strong>GitHub preview:</strong> Shift saves stay on this testing device; shift cloud sync is disabled.</div>
@@ -4358,6 +4359,8 @@ function timeSlipManualDurationEstimate(s,c,rawTime,claimedRate){
 }
 function estimatedTimeSlipClaimFor(s,c,key,claimSource='auto'){
   if(!s||!c||c.rateMissing||!Number.isFinite(c.total))return null;
+  // Do not infer engineer-only entitlements or the instructor’s night baseline for a trainee.
+  if(s.traineeMode&&(s.classDay||s.specialShift||isSecretUnpaidSickShift(s)||!['03','05'].includes(key)))return null;
   let dollars=null,detail='',minutes=null,rateKind='';
   if(['04','11-misc'].includes(key)){
     if(claimSource==='manual')return null;
@@ -4399,8 +4402,8 @@ function estimatedTimeSlipClaimFor(s,c,key,claimSource='auto'){
       else if(s.unscheduledOT&&c.twoClassesDecision!=='classes'){
         const book=s.crewBookReleaseTime?null:timeSlipVerifiedCrewBookComparison(s);
         const release=s.crewBookReleaseTime||book?.end||'';
-        const mins=release?calculateUnscheduledOTMinutes(s.start,release,s.end):null;
-        if(mins>0){dollars=otPay(mins,c.ratePct);detail=`${fmtMinutes(mins)} beyond later of ${book?'verified':'entered'} Crew Book release or 8 hours on duty`;minutes=mins;rateKind='overtime';}
+        const mins=release?calculateUnscheduledOTMinutes(s.start,release,s.end,!!s.traineeMode):null;
+        if(mins>0){dollars=otPay(mins,c.ratePct);detail=`${fmtMinutes(mins)} beyond later of ${book?'verified':'entered'} Crew Book release or ${s.traineeMode?'8 hours 30 minutes':'8 hours'} on duty`;minutes=mins;rateKind='overtime';}
       }else if(!s.unscheduledOT){
         // Selecting Code 05 is itself a request to evaluate OT above the Book.
         // Use the date-aware published job instead of requiring the user to
@@ -4471,7 +4474,12 @@ function refreshTimeSlipClaimEstimates(){
     const claimSource=sourceSelect?.value||'auto';
     const est=estimatedTimeSlipClaimFor(s,c,key,claimSource);
     const durationInput=row.querySelector('[data-claim-claimed-time]');
-    const claimedRate=row.querySelector('[data-claim-rate]')?.value||'';
+    const rateInput=row.querySelector('[data-claim-rate]');
+    if(s.traineeMode&&!est&&rateInput&&!rateInput.value){
+      if(key==='03'||key==='05')rateInput.value='overtime';
+      else if(key==='13')rateInput.value='night';
+    }
+    const claimedRate=rateInput?.value||'';
     const manualEst=!est?timeSlipManualDurationEstimate(s,c,durationInput?.value||'',claimedRate):null;
     const effective=est||manualEst;
     const availableOptions=[];
@@ -4485,7 +4493,7 @@ function refreshTimeSlipClaimEstimates(){
       suggestions.style.display=offer.length?'flex':'none';
       suggestions.innerHTML=offer.map(x=>`<button type="button" class="btn small" onclick="selectTimeSlipCalculatedPaySource(this,'${x.key}')">Use ${escapeHTML(x.title)} · ${fmtMinutes(x.mins)} ${x.rate} · ${money(x.amount)}</button>`).join('');
     }
-    info.textContent=est?`EPL calculated claim: ${money(est.amount)} · ${fmtMinutes(est.minutes)} ${est.rateKind==='overtime'?'OT':est.rateKind==='night'?'night diff.':'ST'} · ${est.detail}`:manualEst?`Time-based claim: ${money(manualEst.amount)} · ${manualEst.detail}`:key==='04'&&availableOptions.length?'Calculated Pay has matching candidates. Select the correct item below; Outside Assignment is not automatically the same as Time on Time.':(key==='13'?'Automatic additional night differential requires an active, date-matched Crew Book assignment and qualifying extra night minutes. You can still enter the claimed time manually.':key==='05'?'No additional overtime could be verified from this shift and its Crew Book schedule. You can still enter the claimed time manually.':'No matching calculated pay for this claim. Enter claimed time and choose its rate; EPL can estimate the dollars.');
+    info.textContent=est?`EPL calculated claim: ${money(est.amount)} · ${fmtMinutes(est.minutes)} ${est.rateKind==='overtime'?'OT':est.rateKind==='night'?'night diff.':'ST'} · ${est.detail}`:manualEst?`Time-based claim: ${money(manualEst.amount)} · ${manualEst.detail}`:key==='04'&&availableOptions.length?'Calculated Pay has matching candidates. Select the correct item below; Outside Assignment is not automatically the same as Time on Time.':(s.traineeMode&&key==='13'?'Enter the night-differential time actually claimed. EPL estimates its value using your applicable pay scale; no instructor schedule is assumed.':key==='13'?'Automatic additional night differential requires an active, date-matched Crew Book assignment and qualifying extra night minutes. You can still enter the claimed time manually.':key==='05'?'No additional overtime could be verified from this shift and its Crew Book schedule. You can still enter the claimed time manually.':'No matching calculated pay for this claim. Enter claimed time and choose its rate; EPL can estimate the dollars.');
     const durationArea=row.querySelector('[data-claim-duration-area]');
     const deniedWrap=row.querySelector('[data-claim-denied-wrap]');
     const rateWrap=row.querySelector('[data-claim-rate-wrap]');
@@ -4532,8 +4540,11 @@ function refreshTimeSlipClaimDenialPreviews(){
     const status=entry.querySelector('[data-claim-status]')?.value||'';
     const area=entry.querySelector('[data-claim-duration-area]');
     if(!area)continue;
-    area.style.display=status==='Partially Denied'?'block':'none';
-    if(status!=='Partially Denied')continue;
+    if(status!=='Partially Denied'){
+      if(!s?.traineeMode)area.style.display='none';
+      continue;
+    }
+    area.style.display='block';
     const claimed=entry.querySelector('[data-claim-claimed-time]'),denied=entry.querySelector('[data-claim-denied-time]');
     const key=entry.querySelector('[data-timeslip-claim-select]')?.value||'';
     const preview=entry.querySelector('[data-claim-duration-preview]');
@@ -7975,13 +7986,13 @@ function updateTimeOnDuty(){
   const el=document.getElementById('timeOnDutyDisplay'),st=parseClock(document.getElementById('start')?.value),en=parseClock(document.getElementById('end')?.value);
   if(!el)return;if(st==null||en==null){el.textContent='—';return}let m=en-st;if(m<=0)m+=1440;el.textContent=`${Math.floor(m/60)} hr ${String(m%60).padStart(2,'0')} min`;
 }
-function calculateUnscheduledOTMinutes(startValue,crewBookReleaseValue,actualReleaseValue){
+function calculateUnscheduledOTMinutes(startValue,crewBookReleaseValue,actualReleaseValue,traineeMode=false){
   const start=parseClock(startValue),crew=parseClock(crewBookReleaseValue),actual=parseClock(actualReleaseValue);
   if(start==null||crew==null||actual==null)return null;
   let crewAbs=crew;while(crewAbs<start)crewAbs+=1440;
   let actualAbs=actual;while(actualAbs<start)actualAbs+=1440;
-  const eightHourPoint=start+480;
-  const claimStart=Math.max(crewAbs,eightHourPoint);
+  const overtimeThreshold=start+(traineeMode?510:480);
+  const claimStart=Math.max(crewAbs,overtimeThreshold);
   return Math.max(0,actualAbs-claimStart);
 }
 function unscheduledOTMinutes(){
@@ -7989,11 +8000,13 @@ function unscheduledOTMinutes(){
   return calculateUnscheduledOTMinutes(
     document.getElementById('start')?.value,
     document.getElementById('crewBookReleaseTime')?.value,
-    document.getElementById('end')?.value
+    document.getElementById('end')?.value,
+    document.getElementById('shiftRuleMode')?.value==='trainee'
   );
 }
 function updateUnscheduledOTPreview(){
   const el=document.getElementById('unscheduledOTPreview');if(!el)return;const m=unscheduledOTMinutes();el.textContent=m==null?'—':fmtMinutes(m);
+  const hint=document.getElementById('unscheduledOTThresholdHint');if(hint)hint.textContent=document.getElementById('shiftRuleMode')?.value==='trainee'?'Time beyond the later of entered Crew Book release or 8 hours 30 minutes on duty (trainee rules).':'Time beyond the later of Crew Book release or 8 hours on duty.';
 }
 // Test 3A: prefill only the *scheduled Crew Book baseline*, never actual release.
 // Reuse the GO/date-aware comparison resolver; do not infer a time for an
@@ -8023,7 +8036,8 @@ function toggleUnscheduledOT(){
 function applyEntryMode(){
   const trainee=document.getElementById('shiftRuleMode').value==='trainee',classDay=trainee&&document.getElementById('classFlag').checked,holidayOff=document.getElementById('specialShift').value==='Holiday - Not Worked',simpleDay=classDay||holidayOff;
   document.getElementById('shiftForm').classList.toggle('trainee-mode',trainee);
-  ['crewFields','timeSlipField'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden-by-mode',trainee));
+  document.getElementById('crewFields')?.classList.toggle('hidden-by-mode',trainee);
+  document.getElementById('timeSlipField')?.classList.remove('hidden-by-mode');
   document.getElementById('payFlagsField')?.classList.toggle('hidden-by-mode',simpleDay);
   ['assignmentField','penaltiesField','notesField','traineeInstructorFields'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden-by-mode',simpleDay));   document.getElementById('shiftTypeField')?.classList.toggle('hidden-by-mode',trainee||holidayOff);
   document.getElementById('specialShiftField')?.classList.toggle('hidden-by-mode',classDay);
@@ -12337,7 +12351,7 @@ function timeSlipClaimAmount(s,c=calculate(s)){
   // Use the larger overlapping OT slice rather than summing both and double-counting it.
   let embeddedOT=0;
   if(s.unscheduledOT&&c.twoClassesDecision!=='classes'){
-    const mins=calculateUnscheduledOTMinutes(s.start,s.crewBookReleaseTime,s.end)||0;
+    const mins=calculateUnscheduledOTMinutes(s.start,s.crewBookReleaseTime,s.end,!!s.traineeMode)||0;
     embeddedOT=Math.max(embeddedOT,otPay(mins,c.ratePct));
   }
   if(s.yardMove&&c.twoClassesDecision==='overtime')embeddedOT=Math.max(embeddedOT,Number(c.twoClassesPullRelatedOTPay)||0);
@@ -13001,7 +13015,7 @@ function renderHistory(){
   let list=shifts.filter(s=>s.start||s.specialShift||isSecretUnpaidSickShift(s)).filter(s=>[
     s.date,s.assignment,s.location,s.shiftType,s.specialShift,s.specialCategory,s.conductorName,s.brakemanName,s.notes,
     s.paysMeal?'Pays Meal Period':(s.mpte?'Meal Period':''),s.freightMeal?'Freight Meal':'',s.fuelClaim?'Fuel Claim':'',s.otCompletion?'Overtime Upon Completion':'',
-    s.unscheduledOT?`Unscheduled OT ${fmtMinutes(calculateUnscheduledOTMinutes(s.start,s.crewBookReleaseTime,s.end)||0)}`:'',
+    s.unscheduledOT?`Unscheduled OT ${fmtMinutes(calculateUnscheduledOTMinutes(s.start,s.crewBookReleaseTime,s.end,!!s.traineeMode)||0)}`:'',
     s.pone?'Trainee':'',s.noCo?'Operating Without a Conductor':'',s.cert?'Yard Certification':'',s.commingle?'Commingle':'',
     s.yardMove?'2 Classes of Service':'',s.sheridanMove?'Sheridan Shop House Move':'',s.terminalNotCrewBook?'Terminal Not In Crew Book':'',
     s.runaround?'Runaround Claim':'',s.a2?'Time on Time':'',s.miscPenalty?`Miscellaneous Penalty ${s.miscPenaltyDescription||''}`:'',s.timeSlip?'Time Slip':'',s.timeSlipStatus||'',(go203FatigueForShift(s)?`Type ${go203FatigueForShift(s).type}`:'')
@@ -17055,7 +17069,7 @@ function getFilteredHistoryShifts(){
   const q=(document.getElementById('historySearch')?.value||'').toLowerCase();
   return shifts.filter(s=>[
     s.date,s.assignment,s.location,s.shiftType,s.specialShift,s.specialCategory,s.conductorName,s.brakemanName,s.notes,
-    s.paysMeal?'Pays Meal Period':(s.mpte?'Meal Period':''),s.freightMeal?'Freight Meal':'',s.fuelClaim?'Fuel Claim':'',s.otCompletion?'Overtime Upon Completion':'',s.unscheduledOT?`Unscheduled OT ${fmtMinutes(calculateUnscheduledOTMinutes(s.start,s.crewBookReleaseTime,s.end)||0)}`:'',s.pone?'Trainee':'',s.noCo?'Operating Without a Conductor':'',s.cert?'Yard Certification':'',
+    s.paysMeal?'Pays Meal Period':(s.mpte?'Meal Period':''),s.freightMeal?'Freight Meal':'',s.fuelClaim?'Fuel Claim':'',s.otCompletion?'Overtime Upon Completion':'',s.unscheduledOT?`Unscheduled OT ${fmtMinutes(calculateUnscheduledOTMinutes(s.start,s.crewBookReleaseTime,s.end,!!s.traineeMode)||0)}`:'',s.pone?'Trainee':'',s.noCo?'Operating Without a Conductor':'',s.cert?'Yard Certification':'',
     s.commingle?'Commingle':'',s.yardMove?'2 Classes of Service':'',s.sheridanMove?'Sheridan Shop House Move':'',s.terminalNotCrewBook?'Terminal Not In Crew Book':'',
     s.runaround?'Runaround Claim':'',s.a2?'Time on Time':'',s.miscPenalty?`Miscellaneous Penalty ${s.miscPenaltyDescription||''}`:'',s.timeSlip?'Time Slip':'',s.timeSlipStatus||'',s.timeSlipLocation||''
   ].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -17123,7 +17137,7 @@ async function exportPDF(){
       if(c.dailyCertPay)tags.push(['Daily Cert',paleGreen,'0.50 0.76 0.45',green]);
       if(s.paysMeal)tags.push(['Pays Meal Period',paleBlue,'0.52 0.65 0.92',navy]);else if(s.mpte)tags.push(['Meal Period',paleBlue,'0.52 0.65 0.92',navy]);
       if(s.freightMeal)tags.push(['Freight Meal',paleBlue,'0.52 0.65 0.92',navy]);
-      if(s.fuelClaim)tags.push(['Fuel Claim',paleBlue,'0.52 0.65 0.92',navy]);if(s.otCompletion)tags.push([`OT Upon Completion ${fmtMinutes(c.otCompletionMinutes||0)}`,paleBlue,'0.52 0.65 0.92',navy]);if(s.unscheduledOT){const um=calculateUnscheduledOTMinutes(s.start,s.crewBookReleaseTime,s.end)||0;tags.push([`Unscheduled OT ${fmtMinutes(um)}${c.twoClassesDecision==='classes'?' - superseded':''}`,paleBlue,'0.52 0.65 0.92',navy]);}
+      if(s.fuelClaim)tags.push(['Fuel Claim',paleBlue,'0.52 0.65 0.92',navy]);if(s.otCompletion)tags.push([`OT Upon Completion ${fmtMinutes(c.otCompletionMinutes||0)}`,paleBlue,'0.52 0.65 0.92',navy]);if(s.unscheduledOT){const um=calculateUnscheduledOTMinutes(s.start,s.crewBookReleaseTime,s.end,!!s.traineeMode)||0;tags.push([`Unscheduled OT ${fmtMinutes(um)}${c.twoClassesDecision==='classes'?' - superseded':''}`,paleBlue,'0.52 0.65 0.92',navy]);}
       if(s.pone)tags.push(['Trainee',paleBlue,'0.52 0.65 0.92',navy]);
       if(s.noCo)tags.push(['No Conductor',paleBlue,'0.52 0.65 0.92',navy]);
       if(s.cert)tags.push(['Yard Cert',paleBlue,'0.52 0.65 0.92',navy]);
