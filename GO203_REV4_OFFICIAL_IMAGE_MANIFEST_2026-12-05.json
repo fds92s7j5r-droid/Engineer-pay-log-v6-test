@@ -1,0 +1,67 @@
+{
+  "release": "EPL V11.1 GO 203 Passenger Revision 4 RC1",
+  "effective": "2026-12-05",
+  "baselineSha256": "a643323fc31f288f4e1c553d4dbc82423895868fa7c9ecc048354202a49c9e80",
+  "officialPdfSha256": "993b9a6a1d8a478a5e82033b02acf38ce687c85968ff61b0e33fb97ca39c7ae1",
+  "officialPassengerPdf": "GO203_PASSENGER_REV4_DEC5_2026.pdf",
+  "pages": 435,
+  "changedJobs": [
+    "7",
+    "261",
+    "322",
+    "403"
+  ],
+  "images": {
+    "7": {
+      "file": "assets/crewbook/go203_rev4_job_7_20261205.jpg",
+      "offset": 0,
+      "width": 975,
+      "height": 471,
+      "spriteHeight": 471,
+      "page": 6,
+      "kind": "passenger",
+      "rev4": true,
+      "sha256": "6e0d846bdc9096455dc1f0fa606134402188113855038b7c7e0ea58b8499bd0c"
+    },
+    "261": {
+      "file": "assets/crewbook/go203_rev4_job_261_20261205.jpg",
+      "offset": 0,
+      "width": 975,
+      "height": 743,
+      "spriteHeight": 743,
+      "page": 98,
+      "kind": "passenger",
+      "rev4": true,
+      "sha256": "db09f242ec11d36779f50c7682309bfab290690f97e1b76b8c7493bca56f3f9c"
+    },
+    "322": {
+      "file": "assets/crewbook/go203_rev4_job_322_20261205.jpg",
+      "offset": 0,
+      "width": 975,
+      "height": 453,
+      "spriteHeight": 453,
+      "page": 121,
+      "kind": "passenger",
+      "rev4": true,
+      "sha256": "47ca5e201f9369a405b45dff0691c5fba97cab77adac4e2089508551b19a8690"
+    },
+    "403": {
+      "file": "assets/crewbook/go203_rev4_job_403_20261205.jpg",
+      "offset": 0,
+      "width": 975,
+      "height": 271,
+      "spriteHeight": 271,
+      "page": 140,
+      "kind": "passenger",
+      "rev4": true,
+      "sha256": "bf1bb958c62475fd6fc6fa41a3a38629c422fed3e65cb35aad9c5f058b8b1b64"
+    }
+  },
+  "notes": {
+    "7": "Monday–Friday only; relief days Saturday–Sunday. Weekend portion removed.",
+    "261": "Tuesday covered by Relief Crew 403; Wednesday covered by Extra Crew.",
+    "322": "Monday–Friday release changed to 8:49 PM.",
+    "403": "Tuesday coverage changed from Job 7 to Job 261."
+  },
+  "status": "GitHub test only; not deployed"
+}
