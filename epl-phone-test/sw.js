@@ -1,0 +1,5 @@
+'use strict';
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('push',event=>{event.waitUntil((async()=>{let p;try{p=event.data?.json()}catch{return}if(p?.test!==true||p?.type!=='seniority')return;await self.registration.showNotification('Seniority Intensifies 📈',{body:String(p.body||'TEST — Retirement Watch acceptance test'),tag:String(p.tag||'epl-phone-test'),icon:'./icon-192.png',data:{test:true},renotify:false});})());});
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{if(event.notification.data?.test!==true)return;const target=new URL('./?seniority=1',self.registration.scope).href;for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){if(client.url.startsWith(self.registration.scope)){try{const navigated=await client.navigate(target);if(navigated){await navigated.focus();navigated.postMessage({type:'epl-phone-test-open'});return;}}catch{}}}await self.clients.openWindow(target);})());});
