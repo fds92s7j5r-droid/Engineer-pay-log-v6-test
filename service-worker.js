@@ -1,4 +1,4 @@
-const CACHE_NAME='epl-v11-1-trainee-timeslip-rc1-20261201';
+const CACHE_NAME='epl-v11-1-go203-rev4-rc1-20261205';
 const APP_SHELL=['./','./index.html','./demo.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./icons/presenting-engineer.jpg','./GO203_ROAD_YARD_DRAFT_NOV9_2026.pdf'];
 
 self.addEventListener('install',e=>e.waitUntil(
