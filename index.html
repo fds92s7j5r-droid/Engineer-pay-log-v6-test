@@ -2800,6 +2800,7 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
               <button class="btn small primary" id="rosterHealthR5ERefresh" type="button" onclick="rosterHealthR5ELoad()">Refresh Roster Health</button>
             </div>
             <div id="rosterHealthR5EStatus" class="account-sync-detail" role="status" aria-live="polite">Select Refresh Roster Health to view the latest publications.</div>
+            <div id="rosterRetirementHealth" class="r5e-health-day" style="margin:12px 0" aria-live="polite"><strong>Retirement Watch health</strong><p class="mini">Refresh Roster Health to check the independent retirement processor and notifications.</p></div>
             <div id="rosterHealthR5EResults"></div>
           </div>
         </details>
@@ -6936,7 +6937,12 @@ function jobCompareReliefText(key,hit,date){
   if(!hit||hit.source==='holiday')return hit?.source==='holiday'?'Holiday assignment — regular relief pattern not applicable':'—';
   const days=Array.isArray(hit.job?.relief)?hit.job.relief:[];if(!days.length)return 'No published regular relief days';
   const coverage=jobCompareReliefCoverage(key,date);
-  return days.map(day=>{const crews=coverage[day]||[];const extra352=key==='352'&&String(date||'')<GO203_PASSENGER_REV3_EFFECTIVE&&hit.revision?.go==='203'&&hit.revision?.fullBookProduction===true&&String(hit.job?.coverage?.[day]||'').toLowerCase()==='extra crew';return `${jobCompareDayLabel(day)}${crews.length?` — covered by ${crews.join(', ')}`:(extra352||(key==='261'&&String(date||'')>=GO203_PASSENGER_REV4_EFFECTIVE&&hit.revision?.go==='203'&&hit.revision?.fullBookProduction===true&&String(hit.job?.coverage?.[day]||'').toLowerCase()==='extra crew'))?' — covered by Extra Crew':''}`}).join(' • ');
+  return days.map(day=>{
+    const crews=coverage[day]||[];
+    const published=String(hit.job?.coverage?.[day]||'').trim();
+    const label=crews.length?crews.map(c=>/^\d+$/.test(String(c))?`Relief Crew ${c}`:String(c)).join(', '):/^extra crew$/i.test(published)?'Extra Crew':'';
+    return `${jobCompareDayLabel(day)}${label?` — covered by ${label}`:''}`;
+  }).join(' • ');
 }
 function jobCompareReliefCrewDaysOffText(hit){
   if(!hit?.reliefCrew||!hit.reliefMap)return '—';
@@ -7207,13 +7213,10 @@ function quickLookupExceptionText(hit,x,date){
   if(!hit||!x)return '';
   const notes=[];
   if(hit.source==='holiday')notes.push('Holiday-specific assignment logic applied.');
-  if(hit.reliefCrew&&hit.coveredKey)notes.push(`Relief Crew covers Job ${hit.coveredKey} on this date.`);
   if(!hit.reliefCrew&&hit.source==='passenger'){
     const base=(hit.day==='saturday'||hit.day==='sunday')?hit.job?.weekend:hit.job?.weekday;
     if(base&&(base.start!==x.start||base.end!==x.end||!!base.paysMeal!==!!x.paysMeal||(base.location||'')!==(x.location||'')))notes.push(`${jobCompareDayLabel(hit.day)}-specific Crew Book exception applied.`);
-    if(hit.job?.relief?.includes(hit.day))notes.push('This is a published relief day for the regular owner; the assignment may still be protected by another crew.');
   }
-  if(hit.source==='yard'&&hit.job?.relief?.includes(hit.day))notes.push('This is a published relief day for the regular owner; the Yard assignment may still operate.');
   return notes.join(' ');
 }
 
@@ -7283,7 +7286,7 @@ function quickLookupReliefResultHTML(key,date,resolved){
   const daysOff=info?.map?CREW_BOOK_DAYS.filter(d=>!info.map[d]).map(jobCompareDayLabel).join(' • '):'—';
   const selectedException=x?quickLookupExceptionText(hit,x,date):'';
   const official=x&&info?.type!=='passenger'?crewBookOfficialAssignmentHTML(key,date,hit):''; // passenger relief images are already shown once in the all-covered gallery
-  return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">Relief Crew ${escapeHTML(key)}</div><div class="quick-lookup-source">${escapeHTML(source)}</div></div><div class="quick-lookup-terminal">${escapeHTML(terminal)}</div><div class="quick-lookup-state">${escapeHTML(state)} • ${escapeHTML(date)} ${quickLookupFatigueHTML(key,date,resolved)}</div></div>${crewBookGo203Rev2BannerHTML(key,date)}${crewBookGo203Rev3BannerHTML(key,date)}${crewBookGo203Rev4BannerHTML(key,date)}${detailHTML}${quickLookupWeeklyEarningsHTML(key,date)}${quickLookupReliefWeekHTML(key,date)}<div class="quick-lookup-relief"><strong>Published Relief Crew Days Off</strong>${escapeHTML(daysOff||'No published relief days')}</div><div class="quick-lookup-exception${selectedException?'':' none'}"><strong>Selected-date notes</strong>${escapeHTML(selectedException||'The weekly coverage above shows the complete relief pattern; the selected day is highlighted.')}</div><div class="quick-lookup-card-actions"><button class="btn small" type="button" onclick="compareQuickLookupJob('${escapeHTML(String(key))}','${escapeHTML(date)}')">Compare This Job</button></div>${quickLookupReliefImagesHTML(key,date,info)}${communityJobPanelShellHTML(key,date)}${official}</article>`;
+  return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">Relief Crew ${escapeHTML(key)}</div><div class="quick-lookup-source">${escapeHTML(source)}</div></div><div class="quick-lookup-terminal">${escapeHTML(terminal)}</div><div class="quick-lookup-state">${escapeHTML(state)} • ${escapeHTML(date)} ${quickLookupFatigueHTML(key,date,resolved)}</div></div>${crewBookGo203Rev2BannerHTML(key,date)}${crewBookGo203Rev3BannerHTML(key,date)}${crewBookGo203Rev4BannerHTML(key,date)}${detailHTML}${quickLookupWeeklyEarningsHTML(key,date)}${quickLookupReliefWeekHTML(key,date)}<div class="quick-lookup-relief"><strong>Published Relief Crew Days Off</strong>${escapeHTML(daysOff||'No published relief days')}</div>${selectedException?`<div class="quick-lookup-exception"><strong>Selected-date notes</strong>${escapeHTML(selectedException)}</div>`:''}<div class="quick-lookup-card-actions"><button class="btn small" type="button" onclick="compareQuickLookupJob('${escapeHTML(String(key))}','${escapeHTML(date)}')">Compare This Job</button></div>${quickLookupReliefImagesHTML(key,date,info)}${communityJobPanelShellHTML(key,date)}${official}</article>`;
 }
 
 // GO203 Rev2, H-2–H-16 and H-32–H-83: Thanksgiving Thu Nov 26, 2026.
@@ -7407,7 +7410,7 @@ function quickLookupResultHTML(key,date){
   else if(hit.reliefCrew){terminal=x.location||hit.job?.terminal||'Relief Crew';state=`${jobCompareDayLabel(hit.day)} • Covers Job ${hit.coveredKey}`;reliefLabel='Relief Crew Days Off';reliefText=jobCompareReliefCrewDaysOffText(hit);}
   else{const ownerRelief=!!hit.job?.relief?.includes(hit.day);state=`${jobCompareDayLabel(hit.day)}${ownerRelief?' • Regular owner relief day':''}`;reliefText=jobCompareReliefText(key,hit,date);}
   const duration=jobCompareDuration(x.start,x.end),exception=quickLookupExceptionText(hit,x,date),source=jobCompareSourceLabel(hit),official=crewBookOfficialAssignmentHTML(key,date,hit);
-  return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">${escapeHTML(displayKey)}</div><div class="quick-lookup-source">${escapeHTML(source)}</div></div><div class="quick-lookup-terminal">${escapeHTML(terminal)}</div><div class="quick-lookup-state">${escapeHTML(state)} • ${escapeHTML(date)} ${quickLookupFatigueHTML(key,date,resolved)}</div></div>${crewBookGo203Rev2BannerHTML(key,date)}${crewBookGo203Rev3BannerHTML(key,date)}${crewBookGo203Rev4BannerHTML(key,date)}<div class="quick-lookup-grid"><div class="quick-lookup-fact"><div class="label">Report</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.start))}</div></div><div class="quick-lookup-fact"><div class="label">Release</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.end))}</div></div><div class="quick-lookup-fact"><div class="label">Duration</div><div class="value">${escapeHTML(fmtMinutes(duration))}</div></div><div class="quick-lookup-fact"><div class="label">Meal</div><div class="value">${x.paysMeal?'Pays Meal Period':'No paid meal period'}</div></div></div>${quickLookupWeeklyEarningsHTML(key,date)}<div class="quick-lookup-relief"><strong>${escapeHTML(reliefLabel)}</strong>${escapeHTML(reliefText)}</div><div class="quick-lookup-exception${exception?'':' none'}"><strong>Date-specific notes</strong>${escapeHTML(exception||'No additional day-specific exception is being applied beyond the published schedule shown above.')}</div><div class="quick-lookup-card-actions"><button class="btn small" type="button" onclick="compareQuickLookupJob('${escapeHTML(String(key))}','${escapeHTML(date)}')">Compare This Job</button></div>${communityJobPanelShellHTML(key,date)}${official}</article>`;
+  return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">${escapeHTML(displayKey)}</div><div class="quick-lookup-source">${escapeHTML(source)}</div></div><div class="quick-lookup-terminal">${escapeHTML(terminal)}</div><div class="quick-lookup-state">${escapeHTML(state)} • ${escapeHTML(date)} ${quickLookupFatigueHTML(key,date,resolved)}</div></div>${crewBookGo203Rev2BannerHTML(key,date)}${crewBookGo203Rev3BannerHTML(key,date)}${crewBookGo203Rev4BannerHTML(key,date)}<div class="quick-lookup-grid"><div class="quick-lookup-fact"><div class="label">Report</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.start))}</div></div><div class="quick-lookup-fact"><div class="label">Release</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.end))}</div></div><div class="quick-lookup-fact"><div class="label">Duration</div><div class="value">${escapeHTML(fmtMinutes(duration))}</div></div><div class="quick-lookup-fact"><div class="label">Meal</div><div class="value">${x.paysMeal?'Pays Meal Period':'No paid meal period'}</div></div></div>${quickLookupWeeklyEarningsHTML(key,date)}<div class="quick-lookup-relief"><strong>${escapeHTML(reliefLabel)}</strong>${escapeHTML(reliefText)}</div>${exception?`<div class="quick-lookup-exception"><strong>Date-specific notes</strong>${escapeHTML(exception)}</div>`:''}<div class="quick-lookup-card-actions"><button class="btn small" type="button" onclick="compareQuickLookupJob('${escapeHTML(String(key))}','${escapeHTML(date)}')">Compare This Job</button></div>${communityJobPanelShellHTML(key,date)}${official}</article>`;
 }
 
 const EPL_TEST_TOOLS_ENABLED=(/\.github\.io$/i.test(window.location.hostname)||window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1');
@@ -7611,7 +7614,7 @@ function fillRegularMyJobFromCrewBook(){
       const st=document.getElementById(`myJobRegular${cap}Start`),en=document.getElementById(`myJobRegular${cap}End`),meal=document.getElementById(`myJobRegular${cap}PaysMeal`);
       if(st)st.value=ownerOff?'':(x?.start||'');if(en)en.value=ownerOff?'':(x?.end||'');if(meal)meal.checked=false;toggleMyJobRegularDay(day);
     }
-    alert(`Yard job ${key} filled from the current Yard Crew Book dataset. Relief Day marks the regular owner's days off; the assignment may still operate and be covered by another crew.`);return
+    alert(`Yard job ${key} filled from the current Yard Crew Book dataset.`);return
   }
   if(go203FatigueIsJob(key)){alert('Fatigue Relief assignments are never ownable. Use Add Shift to enter work performed.');return}
   if(!/^\d+$/.test(key)){alert('Enter a passenger job number or supported Yard assignment.');return}
@@ -13099,7 +13102,15 @@ function showMascotMessage(button){
 
 // ---- Retirement Watch ----
 let retirementWatchState={data:null,loadedAt:0,loading:false};
-function retirementWatchYearLabel(year){return `2K${String(year||new Date().getFullYear()).slice(-2).padStart(2,'0')}`}
+function retirementWatchEasternYear(){return Number(new Intl.DateTimeFormat('en-US',{year:'numeric',timeZone:'America/New_York'}).format(new Date()))}
+function retirementWatchYearLabel(year){return `2K${String(year||retirementWatchEasternYear()).slice(-2).padStart(2,'0')}`}
+function retirementWatchTrackingStatus(data){
+  const year=Number(data?.year||retirementWatchEasternYear());
+  if(data?.tracking_active)return year>=2027?'Automatic annual tracking active':'Annual tracking active';
+  return year>=2027?'Automatic rollover not yet verified. Waiting for a validated roster reference.':'Waiting for the annual baseline.';
+}
+function retirementWatchCanStartLegacy(year){return Number(year)<2027&&retirementWatchEasternYear()<2027&&!!rosterAdminState?.canPublish}
+
 function retirementWatchDate(value){if(!value)return 'No roster timestamp available';try{return new Date(value).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}catch{return String(value)}}
 function retirementWatchIsSeniorityExit(value){return ['99/Z2','99/Z4'].includes(String(value||'').trim().toUpperCase())}
 function retirementWatchIsTraineeRow(row){const r=row||{},assignment=String(r.assignment||'').trim().toUpperCase(),craft=String(r.craft||'').trim().toUpperCase(),type=String(r.assignment_type||'').trim().toLowerCase();return assignment.startsWith('ET')||craft==='ET'||type==='trainee'}
@@ -13107,17 +13118,17 @@ function retirementWatchEligibleRow(row){return retirementWatchIsSeniorityExit(r
 function retirementWatchRender(data){
   const strip=document.getElementById('retirementWatchStrip');if(!strip)return;
   if(!data){strip.hidden=true;return}strip.hidden=false;
-  const year=Number(data.year||new Date().getFullYear()),count=Number(data.count||0);
+  const year=Number(data.year||retirementWatchEasternYear()),count=Number(data.count||0);
   const title=document.getElementById('retirementWatchStripTitle'),countEl=document.getElementById('retirementWatchStripCount');
   if(title)title.textContent=`Retirement Watch ${retirementWatchYearLabel(year)}`;
-  if(countEl)countEl.textContent=`${count} this year`;
+  if(countEl)countEl.textContent=data.tracking_active?`${count} this year`:'Tracking pending';
   retirementWatchRenderAdmin(data);
 }
 function retirementWatchRenderAdmin(data){
   const text=document.getElementById('rosterRetirementAdminText'),btn=document.getElementById('rosterRetirementStartBtn');if(!text||!data)return;
-  const year=Number(data.year||new Date().getFullYear()),count=Number(data.count||0),active=!!data.tracking_active;
-  text.innerHTML=active?`<strong>${count}</strong> seniority exit${count===1?'':'s'} counted for ${escapeHTML(retirementWatchYearLabel(year))}. Latest roster: ${escapeHTML(retirementWatchDate(data.latest_roster_generated_at||data.latest_roster_uploaded_at))}.`:`${escapeHTML(retirementWatchYearLabel(year))} is reset to <strong>0</strong> and paused until the railroad's annual roster cleanup is complete. Start the baseline only when you're ready to resume tracking.`;
-  if(btn){btn.hidden=active;btn.textContent=`Start ${retirementWatchYearLabel(year)} from latest roster`}
+  const year=Number(data.year||retirementWatchEasternYear()),count=Number(data.count||0),active=!!data.tracking_active;
+  text.innerHTML=active?`<strong>${count}</strong> seniority exit${count===1?'':'s'} counted for ${escapeHTML(retirementWatchYearLabel(year))}. ${year>=2027?'Automatic annual tracking. ':''}Latest roster: ${escapeHTML(retirementWatchDate(data.latest_roster_generated_at||data.latest_roster_uploaded_at))}.`:`${escapeHTML(retirementWatchYearLabel(year))}: ${escapeHTML(retirementWatchTrackingStatus(data))}${year>=2027?' Check Roster Health Monitor; do not manually seed an annual baseline.':''}`;
+  if(btn){btn.hidden=active||!retirementWatchCanStartLegacy(year);btn.disabled=!retirementWatchCanStartLegacy(year);btn.textContent=`Start ${retirementWatchYearLabel(year)} from latest roster`}
 }
 function retirementWatchLocalRankOverride(){
   if(!EPL_TEST_TOOLS_ENABLED||!rosterAdminState?.canPublish)return 0;
@@ -13127,8 +13138,8 @@ function retirementWatchLocalRankOverride(){
   return saved>0?saved:0;
 }
 async function retirementWatchLoad(force=false){
-  if(retirementWatchState.loading)return retirementWatchState.data;
-  if(!force&&retirementWatchState.data&&Date.now()-retirementWatchState.loadedAt<60000){retirementWatchRender(retirementWatchState.data);return retirementWatchState.data}
+  if(retirementWatchState.loading){const cached=retirementWatchState.data;return cached&&Number(cached.year)===retirementWatchEasternYear()?cached:null;}
+  if(!force&&retirementWatchState.data&&Number(retirementWatchState.data.year)===retirementWatchEasternYear()&&Date.now()-retirementWatchState.loadedAt<60000){retirementWatchRender(retirementWatchState.data);return retirementWatchState.data}
   const client=getCloudClient();if(!client){retirementWatchRender(null);return null}
   const user=await cloudCurrentUser(client);if(!user){retirementWatchRender(null);return null}
   retirementWatchState.loading=true;
@@ -13140,10 +13151,10 @@ async function retirementWatchLoad(force=false){
 }
 async function openRetirementWatch(){
   const data=await retirementWatchLoad(true);if(!data)return;
-  const year=Number(data.year||new Date().getFullYear()),count=Number(data.count||0),active=!!data.tracking_active,newest=Number(data.new_since_latest_roster||0),above=Number(data.new_above_you_since_latest_roster||0),matched=!!data.seniority_match_found;
+  const year=Number(data.year||retirementWatchEasternYear()),count=Number(data.count||0),active=!!data.tracking_active,newest=Number(data.new_since_latest_roster||0),above=Number(data.new_above_you_since_latest_roster||0),matched=!!data.seniority_match_found;
   const title=document.getElementById('retirementWatchModalTitle'),num=document.getElementById('retirementWatchModalCount'),label=document.getElementById('retirementWatchModalCountLabel'),latest=document.getElementById('retirementWatchModalLatest'),update=document.getElementById('retirementWatchModalUpdate'),hist=document.getElementById('retirementWatchModalHistory');
-  if(title)title.textContent=`🚂 Retirement Watch ${retirementWatchYearLabel(year)}`;if(num)num.textContent=String(count);if(label)label.textContent=`engineer${count===1?'':'s'} retired/resigned this year`;
-  if(latest)latest.innerHTML=active?`Roster: <strong>${escapeHTML(retirementWatchDate(data.latest_roster_generated_at||data.latest_roster_uploaded_at))}</strong>`:`${escapeHTML(retirementWatchYearLabel(year))} is waiting for the annual baseline.`;
+  if(title)title.textContent=`🚂 Retirement Watch ${retirementWatchYearLabel(year)}`;if(num)num.textContent=active?String(count):'—';if(label)label.textContent=active?`engineer${count===1?'':'s'} retired/resigned this year`:'Annual tracking pending';
+  if(latest)latest.innerHTML=active?`Roster: <strong>${escapeHTML(retirementWatchDate(data.latest_roster_generated_at||data.latest_roster_uploaded_at))}</strong>`:`${escapeHTML(retirementWatchYearLabel(year))}: ${escapeHTML(retirementWatchTrackingStatus(data))}`;
   if(update){
     if(active&&newest>0){
       const exitPhrase=newest===1?'engineer retired or resigned':'engineers retired or resigned';
@@ -13153,14 +13164,15 @@ async function openRetirementWatch(){
     }else{update.hidden=true;update.innerHTML=''}
   }
   const history=Array.isArray(data.history)?data.history:[];if(hist){
-    if(history.length>1){hist.hidden=false;hist.innerHTML=`<div style="font-weight:800;margin-bottom:4px">Year history</div>${history.map(h=>`<div class="retirement-watch-history-row"><span>${escapeHTML(retirementWatchYearLabel(h.year))}</span><strong>${Number(h.count||0)}</strong></div>`).join('')}`}
+    if(history.some(h=>Number(h.year)<year)){hist.hidden=false;hist.innerHTML=`<div style="font-weight:800;margin-bottom:4px">Year history</div>${history.filter(h=>Number(h.year)<=year).slice().sort((a,b)=>Number(b.year)-Number(a.year)).map(h=>`<div class="retirement-watch-history-row"><span>${escapeHTML(retirementWatchYearLabel(h.year))}</span><strong>${h.tracking_active===false?'Pending':Number(h.count||0)}</strong></div>`).join('')}`}
     else{hist.hidden=true;hist.innerHTML=''}
   }
   document.getElementById('retirementWatchModal')?.classList.add('open');
 }
 function closeRetirementWatch(){document.getElementById('retirementWatchModal')?.classList.remove('open')}
 async function retirementWatchStartCurrentYear(){
-  if(!rosterAdminState.canPublish)return;const year=new Date().getFullYear();
+  if(!rosterAdminState.canPublish)return;const year=retirementWatchEasternYear();
+  if(!retirementWatchCanStartLegacy(year))return alert('Annual rollover is automatic from 2027 onward. Check Roster Health Monitor.');
   if(!confirm(`Start Retirement Watch ${retirementWatchYearLabel(year)} from the latest published roster?\n\nOnly do this after the railroad's annual roster cleanup. Existing eligible 99/Z2 retirement and 99/Z4 resignation entries in that roster will become the baseline and will NOT count toward the new year's total. ET trainees are excluded from Retirement Watch.`))return;
   const client=getCloudClient();if(!client)return;const btn=document.getElementById('rosterRetirementStartBtn');if(btn)btn.disabled=true;
   try{const {error}=await client.rpc('retirement_watch_start_year',{p_year:year,p_snapshot_id:null});if(error)throw error;retirementWatchState.data=null;await retirementWatchLoad(true)}catch(err){console.error('Retirement Watch baseline failed:',err);alert(`Could not start Retirement Watch ${retirementWatchYearLabel(year)}: ${err?.message||err}`)}finally{if(btn)btn.disabled=false}
@@ -15493,6 +15505,35 @@ async function rosterHealthR5ELoadRows(client,snapshot){
   }
   throw new Error('Roster exceeds the safe read-only diagnostic limit.');
 }
+function retirementHealthMarkup(h){
+  if(!h||!Number.isInteger(Number(h.year)))return '<strong>Retirement Watch health</strong><p class="mini">No verified retirement processing data available.</p>';
+  const count=k=>Math.max(0,Math.floor(Number(h[k])||0));
+  const legacy=h.mode==='legacy';
+  const reviews=count('review_items')+count('review_snapshots')+count('notifications_review');
+  const backlog=count('pending_snapshots')+count('notification_plans_pending')+count('notifications_pending');
+  const paused=h.processing_paused===true||h.sender_paused===true;
+  const controlsKnown=typeof h.processing_paused==='boolean'&&typeof h.sender_paused==='boolean';
+  const observed=v=>{const ms=Date.parse(v||'');return Number.isFinite(ms)&&ms<=Date.now()+60000&&Date.now()-ms<=5*60000;};
+  const heartbeatOK=observed(h.processor_last_run_at)&&observed(h.planner_last_run_at)&&h.processor_last_result==='ok'&&h.planner_last_result==='ok';
+  const label=legacy?'2026 legacy tracking':paused?'Processing or sender paused':!h.tracking_active?'Rollover pending':!h.worker_schedule_enabled||!h.sender_schedule_enabled?'Schedule not enabled':reviews?'Review required':backlog?'Work pending':!controlsKnown||!heartbeatOK?'Health not yet verified':'No outstanding work';
+  const tone=legacy?'r5e-neutral':label==='No outstanding work'?'r5e-good':'r5e-caution';
+  const line=(k,v)=>`<div class="r5e-health-meta"><strong>${escapeHTML(k)}</strong> · ${escapeHTML(String(v))}</div>`;
+  const time=v=>v?new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(v)):'Not observed';
+  return `<div class="r5e-health-day-top"><strong>Retirement Watch ${escapeHTML(retirementWatchYearLabel(h.year))}</strong><span class="r5e-health-pill ${tone}">${escapeHTML(label)}</span></div>`+
+    (legacy?'<p class="mini">2026 continues with the existing retirement ledger. Independent processing begins in 2027.</p>':
+    line('Annual tracking',h.tracking_active?'Active':'Pending')+line('Processor schedule',h.worker_schedule_enabled?'Enabled':'Not enabled')+line('Sender schedule',h.sender_schedule_enabled?'Enabled':'Not enabled')+line('Processor control',h.processing_paused===true?'Paused':h.processing_paused===false?'Running permitted':'Not verified')+line('Sender control',h.sender_paused===true?'Paused':h.sender_paused===false?'Sending permitted':'Not verified')+line('Processor heartbeat',time(h.processor_last_run_at))+line('Processor last result',h.processor_last_result||'Not observed')+line('Planner heartbeat',time(h.planner_last_run_at))+line('Planner last result',h.planner_last_result||'Not observed')+line('Last processed roster',time(h.last_processed_source_at))+line('Last successful processing recorded',time(h.last_processing_recorded_at))+
+    line('Pending roster snapshots',count('pending_snapshots'))+line('Snapshot retries',count('retry_snapshots'))+line('Roster review records',count('review_items'))+line('Snapshots requiring review',count('review_snapshots'))+line('Notification plans pending',count('notification_plans_pending'))+line('Notifications pending / in progress',count('notifications_pending'))+line('Notifications requiring review',count('notifications_review'))+line('Notifications sent this year',count('notifications_sent_this_year'))+line('Expired device deliveries this year',count('notifications_stale_this_year')))+
+    '<p class="r5e-health-footnote">Read-only retirement status. Counts represent records or device deliveries, not unique engineers. An enabled schedule does not prove a successful run. Review entries are retained until reviewed; this report does not edit them.</p>';
+}
+async function retirementHealthLoad(client,userId){
+  const output=document.getElementById('rosterRetirementHealth');if(!output)return;
+  if(!rosterAdminState?.canPublish||!userId||rosterAdminState.user?.id!==userId){output.textContent='Developer authorization required.';return}
+  output.textContent='Checking Retirement Watch health…';
+  try{const {data,error}=await client.rpc('retirement_watch_health');if(error)throw error;
+    if(!rosterAdminState?.canPublish||rosterAdminState.user?.id!==userId){output.textContent='Developer authorization required.';return}
+    output.innerHTML=retirementHealthMarkup(data);
+  }catch(err){output.innerHTML='<strong>Retirement Watch health</strong><p class="mini">Independent health endpoint unavailable. No processing or notification status has been verified. Existing roster report is unaffected.</p>';}
+}
 async function rosterHealthR5ELoad(){
   const status=document.getElementById('rosterHealthR5EStatus');
   const output=document.getElementById('rosterHealthR5EResults');
@@ -15508,6 +15549,7 @@ async function rosterHealthR5ELoad(){
   try{
     const user=await cloudCurrentUser(client);
     if(!user||user.id!==rosterAdminState.user?.id)throw new Error('Authenticated developer session required.');
+    void retirementHealthLoad(client,user.id);
     const today=rosterHealthR5EEasternKey(new Date());
     const firstKey=rosterHealthR5ECalendarKey(today,30);
     const {data,error}=await client.from('roster_snapshots')
@@ -15699,9 +15741,9 @@ async function rosterPublishPreview(){
     const cleanRows=parsed.rows.map(r=>({snapshot_id:snapshotId,rank:r.rank,employee_id:r.employee_id,assignment:r.assignment,rest_day_1:r.rest_day_1,rest_day_2:r.rest_day_2,terminal:r.terminal,craft:r.craft,position_code:r.position_code,st_rs:r.st_rs,assignment_type:r.assignment_type}));
     for(let i=0;i<cleanRows.length;i+=150){rosterSetStatus(`Publishing roster rows… ${Math.min(i+150,cleanRows.length)} of ${cleanRows.length}`);const {error}=await client.from('roster_rows').insert(cleanRows.slice(i,i+150));if(error)throw error}
     const {error:publishError}=await client.from('roster_snapshots').update({status:'published'}).eq('id',snapshotId);if(publishError)throw publishError;
-    let retirementAdded=0;try{const {data:rw,error:rwError}=await client.rpc('retirement_watch_process_snapshot',{p_snapshot_id:snapshotId});if(rwError)throw rwError;retirementAdded=Number(rw?.added||0)}catch(rwErr){console.warn('Retirement Watch processing failed:',rwErr)}
+    let retirementAdded=0,retirementQueued=false;try{const {data:rw,error:rwError}=await client.rpc('retirement_watch_process_snapshot',{p_snapshot_id:snapshotId});if(rwError)throw rwError;retirementAdded=Number(rw?.added||0);retirementQueued=rw?.reason==='queued_independent_worker'}catch(rwErr){console.warn('Retirement Watch processing failed:',rwErr)}
     let pushQueueWarning='';if(!EPL_TEST_TOOLS_ENABLED&&retirementAdded>0){try{await pushInvoke({action:'notify_roster_snapshot',snapshot_id:snapshotId})}catch(pushErr){console.warn('Seniority push queue failed:',pushErr);pushQueueWarning=' Seniority alerts could not be queued; the roster is still published.'}}
-    rosterSetStatus(`Published ${parsed.rows.length} roster rows successfully.${retirementAdded?` Retirement Watch detected ${retirementAdded} new seniority exit${retirementAdded===1?'':'s'}.`:''}${pushQueueWarning}`,'success');rosterPreviewState=null;document.getElementById('rosterAdminPreview')?.classList.remove('show');const input=document.getElementById('rosterPdfInput');if(input)input.value='';rosterAdminState.latestRows=null;await rosterLoadLatestSnapshot();await retirementWatchLoad(true);if(document.getElementById('trimTestRank')?.value)await trimDevLoad(false);
+    rosterSetStatus(`Published ${parsed.rows.length} roster rows successfully.${retirementAdded?` Retirement Watch detected ${retirementAdded} new seniority exit${retirementAdded===1?'':'s'}.`:''}${retirementQueued?' Retirement Watch processing queued. Check Roster Health Monitor for completion.':''}${pushQueueWarning}`,'success');rosterPreviewState=null;document.getElementById('rosterAdminPreview')?.classList.remove('show');const input=document.getElementById('rosterPdfInput');if(input)input.value='';rosterAdminState.latestRows=null;await rosterLoadLatestSnapshot();await retirementWatchLoad(true);if(document.getElementById('trimTestRank')?.value)await trimDevLoad(false);
   }catch(err){console.error('Roster publish failed:',err);if(snapshotId){try{await client.from('roster_snapshots').delete().eq('id',snapshotId)}catch{}}rosterSetStatus(`Roster was not published: ${err?.message||err}`,'error')}
   finally{if(btn){btn.disabled=!rosterPreviewState?.valid;btn.textContent='Publish Roster Snapshot'}}
 }

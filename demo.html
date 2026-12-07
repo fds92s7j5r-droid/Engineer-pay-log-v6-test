@@ -5725,7 +5725,12 @@ function jobCompareReliefText(key,hit,date){
   if(!hit||hit.source==='holiday')return hit?.source==='holiday'?'Holiday assignment — regular relief pattern not applicable':'—';
   const days=Array.isArray(hit.job?.relief)?hit.job.relief:[];if(!days.length)return 'No published regular relief days';
   const coverage=jobCompareReliefCoverage(key,date);
-  return days.map(day=>{const crews=coverage[day]||[];return `${jobCompareDayLabel(day)}${crews.length?` — covered by ${crews.join(', ')}`:''}`}).join(' • ');
+  return days.map(day=>{
+    const crews=coverage[day]||[];
+    const published=String(hit.job?.coverage?.[day]||'').trim();
+    const label=crews.length?crews.map(c=>/^\d+$/.test(String(c))?`Relief Crew ${c}`:String(c)).join(', '):/^extra crew$/i.test(published)?'Extra Crew':'';
+    return `${jobCompareDayLabel(day)}${label?` — covered by ${label}`:''}`;
+  }).join(' • ');
 }
 function jobCompareReliefCrewDaysOffText(hit){
   if(!hit?.reliefCrew||!hit.reliefMap)return '—';
@@ -5883,13 +5888,10 @@ function quickLookupExceptionText(hit,x,date){
   if(!hit||!x)return '';
   const notes=[];
   if(hit.source==='holiday')notes.push('Holiday-specific assignment logic applied.');
-  if(hit.reliefCrew&&hit.coveredKey)notes.push(`Relief Crew covers Job ${hit.coveredKey} on this date.`);
   if(!hit.reliefCrew&&hit.source==='passenger'){
     const base=(hit.day==='saturday'||hit.day==='sunday')?hit.job?.weekend:hit.job?.weekday;
     if(base&&(base.start!==x.start||base.end!==x.end||!!base.paysMeal!==!!x.paysMeal||(base.location||'')!==(x.location||'')))notes.push(`${jobCompareDayLabel(hit.day)}-specific Crew Book exception applied.`);
-    if(hit.job?.relief?.includes(hit.day))notes.push('This is a published relief day for the regular owner; the assignment may still be protected by another crew.');
   }
-  if(hit.source==='yard'&&hit.job?.relief?.includes(hit.day))notes.push('This is a published relief day for the regular owner; the Yard assignment may still operate.');
   return notes.join(' ');
 }
 
@@ -5952,7 +5954,7 @@ function quickLookupReliefResultHTML(key,date,resolved){
   const daysOff=info?.map?CREW_BOOK_DAYS.filter(d=>!info.map[d]).map(jobCompareDayLabel).join(' • '):'—';
   const selectedException=x?quickLookupExceptionText(hit,x,date):'';
   const official=x&&info?.type!=='passenger'?crewBookOfficialAssignmentHTML(key,date,hit):''; // passenger relief images are already shown once in the all-covered gallery
-  return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">Relief Crew ${escapeHTML(key)}</div><div class="quick-lookup-source">${escapeHTML(source)}</div></div><div class="quick-lookup-terminal">${escapeHTML(terminal)}</div><div class="quick-lookup-state">${escapeHTML(state)} • ${escapeHTML(date)}</div></div>${detailHTML}${quickLookupWeeklyEarningsHTML(key,date)}${quickLookupReliefWeekHTML(key,date)}<div class="quick-lookup-relief"><strong>Published Relief Crew Days Off</strong>${escapeHTML(daysOff||'No published relief days')}</div><div class="quick-lookup-exception${selectedException?'':' none'}"><strong>Selected-date notes</strong>${escapeHTML(selectedException||'The weekly coverage above shows the complete relief pattern; the selected day is highlighted.')}</div><div class="quick-lookup-card-actions"><button class="btn small" type="button" onclick="compareQuickLookupJob('${escapeHTML(String(key))}','${escapeHTML(date)}')">Compare This Job</button></div>${quickLookupReliefImagesHTML(key,date,info)}${communityJobPanelShellHTML(key,date)}${official}</article>`;
+  return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">Relief Crew ${escapeHTML(key)}</div><div class="quick-lookup-source">${escapeHTML(source)}</div></div><div class="quick-lookup-terminal">${escapeHTML(terminal)}</div><div class="quick-lookup-state">${escapeHTML(state)} • ${escapeHTML(date)}</div></div>${detailHTML}${quickLookupWeeklyEarningsHTML(key,date)}${quickLookupReliefWeekHTML(key,date)}<div class="quick-lookup-relief"><strong>Published Relief Crew Days Off</strong>${escapeHTML(daysOff||'No published relief days')}</div>${selectedException?`<div class="quick-lookup-exception"><strong>Selected-date notes</strong>${escapeHTML(selectedException)}</div>`:''}<div class="quick-lookup-card-actions"><button class="btn small" type="button" onclick="compareQuickLookupJob('${escapeHTML(String(key))}','${escapeHTML(date)}')">Compare This Job</button></div>${quickLookupReliefImagesHTML(key,date,info)}${communityJobPanelShellHTML(key,date)}${official}</article>`;
 }
 function quickLookupResultHTML(key,date){
   const resolved=jobCompareResolveForDay(key,date),hit=resolved.hit,x=resolved.schedule,reliefInfo=jobCompareReliefCrewDefinition(key,date);
@@ -5965,7 +5967,7 @@ function quickLookupResultHTML(key,date){
   else if(hit.reliefCrew){terminal=x.location||hit.job?.terminal||'Relief Crew';state=`${jobCompareDayLabel(hit.day)} • Covers Job ${hit.coveredKey}`;reliefLabel='Relief Crew Days Off';reliefText=jobCompareReliefCrewDaysOffText(hit);}
   else{const ownerRelief=!!hit.job?.relief?.includes(hit.day);state=`${jobCompareDayLabel(hit.day)}${ownerRelief?' • Regular owner relief day':''}`;reliefText=jobCompareReliefText(key,hit,date);}
   const duration=jobCompareDuration(x.start,x.end),exception=quickLookupExceptionText(hit,x,date),source=jobCompareSourceLabel(hit),official=crewBookOfficialAssignmentHTML(key,date,hit);
-  return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">${escapeHTML(displayKey)}</div><div class="quick-lookup-source">${escapeHTML(source)}</div></div><div class="quick-lookup-terminal">${escapeHTML(terminal)}</div><div class="quick-lookup-state">${escapeHTML(state)} • ${escapeHTML(date)}</div></div><div class="quick-lookup-grid"><div class="quick-lookup-fact"><div class="label">Report</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.start))}</div></div><div class="quick-lookup-fact"><div class="label">Release</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.end))}</div></div><div class="quick-lookup-fact"><div class="label">Duration</div><div class="value">${escapeHTML(fmtMinutes(duration))}</div></div><div class="quick-lookup-fact"><div class="label">Meal</div><div class="value">${x.paysMeal?'Pays Meal Period':'No paid meal period'}</div></div></div>${quickLookupWeeklyEarningsHTML(key,date)}<div class="quick-lookup-relief"><strong>${escapeHTML(reliefLabel)}</strong>${escapeHTML(reliefText)}</div><div class="quick-lookup-exception${exception?'':' none'}"><strong>Date-specific notes</strong>${escapeHTML(exception||'No additional day-specific exception is being applied beyond the published schedule shown above.')}</div><div class="quick-lookup-card-actions"><button class="btn small" type="button" onclick="compareQuickLookupJob('${escapeHTML(String(key))}','${escapeHTML(date)}')">Compare This Job</button></div>${communityJobPanelShellHTML(key,date)}${official}</article>`;
+  return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">${escapeHTML(displayKey)}</div><div class="quick-lookup-source">${escapeHTML(source)}</div></div><div class="quick-lookup-terminal">${escapeHTML(terminal)}</div><div class="quick-lookup-state">${escapeHTML(state)} • ${escapeHTML(date)}</div></div><div class="quick-lookup-grid"><div class="quick-lookup-fact"><div class="label">Report</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.start))}</div></div><div class="quick-lookup-fact"><div class="label">Release</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.end))}</div></div><div class="quick-lookup-fact"><div class="label">Duration</div><div class="value">${escapeHTML(fmtMinutes(duration))}</div></div><div class="quick-lookup-fact"><div class="label">Meal</div><div class="value">${x.paysMeal?'Pays Meal Period':'No paid meal period'}</div></div></div>${quickLookupWeeklyEarningsHTML(key,date)}<div class="quick-lookup-relief"><strong>${escapeHTML(reliefLabel)}</strong>${escapeHTML(reliefText)}</div>${exception?`<div class="quick-lookup-exception"><strong>Date-specific notes</strong>${escapeHTML(exception)}</div>`:''}<div class="quick-lookup-card-actions"><button class="btn small" type="button" onclick="compareQuickLookupJob('${escapeHTML(String(key))}','${escapeHTML(date)}')">Compare This Job</button></div>${communityJobPanelShellHTML(key,date)}${official}</article>`;
 }
 
 const EPL_TEST_TOOLS_ENABLED=(/\.github\.io$/i.test(window.location.hostname)||window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1');
@@ -6167,7 +6169,7 @@ function fillRegularMyJobFromCrewBook(){
       const st=document.getElementById(`myJobRegular${cap}Start`),en=document.getElementById(`myJobRegular${cap}End`),meal=document.getElementById(`myJobRegular${cap}PaysMeal`);
       if(st)st.value=ownerOff?'':(x?.start||'');if(en)en.value=ownerOff?'':(x?.end||'');if(meal)meal.checked=false;toggleMyJobRegularDay(day);
     }
-    alert(`Yard job ${key} filled from the current Yard Crew Book dataset. Relief Day marks the regular owner's days off; the assignment may still operate and be covered by another crew.`);return
+    alert(`Yard job ${key} filled from the current Yard Crew Book dataset.`);return
   }
   if(!/^\d+$/.test(key)){alert('Enter a passenger job number or supported Yard assignment.');return}
   const rev=crewBookPassengerRevision(refDate),job=rev.jobs[key];
