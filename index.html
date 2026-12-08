@@ -926,7 +926,7 @@ html,body{background:#edf3f9}
 #dashboardView .calc .section-title{grid-column:1;margin:0}#dashboardView .calc .section-title h2{color:var(--brand)}#dashboardView .calc p{grid-column:1;margin:3px 0!important;color:var(--muted)!important;font-size:12px}#dashboardView .calc .btn{grid-column:2;grid-row:1 / span 2;align-self:stretch;min-width:150px;background:var(--brand)!important;color:#fff!important}
 #myJobDashboardCard{order:3;background:linear-gradient(180deg,#f8fbff,#fff)}
 #dashboardView .grid>.span8{order:4;grid-column:span 12!important}
-#dashboardView .grid>.span12:not(#myJobDashboardCard){order:5}
+/* RC5 uses explicit dashboard order. */
 .card{border-radius:20px;padding:17px;box-shadow:var(--shadow)}
 .feature-card{border-radius:16px;background:#f9fbfd;box-shadow:none}.feature-card .big{color:#0b3768}
 .btn{border-radius:12px}.btn.primary{background:#0b3768}.btn.small{font-weight:800}
@@ -1887,6 +1887,57 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
 .job-compare-fatigue-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px;color:var(--muted,#64748b)}
 .job-compare-fatigue{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:2px 8px;font-weight:700;color:inherit;font-size:11px}
 .job-compare-fatigue-row small{font-size:10px}
+
+    /* V11.2 RC5 — Dashboard and navigation presentation only. */
+    #dashboardView .dashboard-grid{gap:12px}
+    #dashboardView .dashboard-grid>#pushDashboardPrompt{order:0}
+    #dashboardView .dashboard-grid>.dashboard-earnings{order:1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px 16px;padding:17px;background:linear-gradient(145deg,#102b4b,#174675);border:1px solid #244d75;color:#fff;box-shadow:0 8px 22px rgba(8,43,82,.14)}
+    .dash-earnings-label{font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.065em;color:#c2d9ef;line-height:1.35}
+    .dash-earnings-main,.dash-earnings-value{font-variant-numeric:tabular-nums;font-weight:850;letter-spacing:-.035em;line-height:1.18;margin-top:4px;overflow-wrap:anywhere;color:#fff}
+    .dash-earnings-main{font-size:clamp(24px,7.2vw,34px)}.dash-earnings-value{font-size:21px}.dash-earnings-sub{font-size:11px;color:#c9dbed;line-height:1.35;margin-top:5px}
+    .dash-earnings-hours{align-self:center;border-left:1px solid #ffffff30;padding-left:14px;min-width:0}
+    .dash-earnings-year{grid-column:1/-1;border-top:1px solid #ffffff30;padding-top:12px;display:flex;align-items:end;justify-content:space-between;gap:8px;min-width:0}
+    .dash-earnings-year>.dash-earnings-sub{text-align:right;max-width:45%}
+    #dashboardView .dashboard-grid>#myJobDashboardCard{order:2;padding:13px 15px}
+    #dashboardView .dashboard-grid>.recent-dashboard-card{order:3}
+    #dashboardView .dashboard-grid>.pay-claims-card{order:4}
+    #dashboardView .dashboard-grid>.crew-tools-compact-card{order:5}
+    #myJobDashboardCard .my-job-dash{gap:8px 12px;flex-wrap:nowrap;align-items:center}
+    #myJobDashboardCard .my-job-dash>div{flex:1;min-width:0}
+    #myJobDashboardCard .my-job-dash-title{font-size:15px;color:var(--ink)}
+    #myJobDashboardCard .my-job-dash-sub{font-size:11px;line-height:1.4}
+    #myJobDashButton{flex-shrink:0;min-height:44px;max-width:42%;white-space:normal}
+    #dashboardView .section-title{margin-bottom:12px}
+    #dashboardView .crew-tools-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    #dashboardView .crew-tools-compact-btn{min-height:105px;padding:11px;justify-content:flex-start;gap:5px;min-width:0}
+    #dashboardView .crew-tools-compact-btn strong{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+    #dashboardView .crew-tools-compact-btn span:not(.dash-tool-icon){font-size:11px;line-height:1.3}
+    #dashboardView .crew-tools-compact-btn .dash-tool-icon{display:grid;place-items:center;width:29px;height:29px;background:#e8f0fa;border-radius:9px;color:#174775;margin-bottom:2px}
+    .dash-tool-icon svg{width:19px;height:19px}.trim .dash-tool-icon{color:#17634d!important;background:#e2f4ed!important}.bid .dash-tool-icon{color:#64438b!important;background:#eee7f8!important}
+    #dashboardView .crew-tools-compact-btn:last-child:not([hidden]){grid-column:1/-1}
+    #dashboardView .dashboard-feature-grid .feature-card .btn{min-height:44px;font-size:11px}
+    #dashboardView .dashboard-feature-grid .feature-card h3{font-size:13px;line-height:1.3}
+    #dashboardView .dashboard-feature-grid .feature-card .mini{font-size:10px;line-height:1.4}
+    #dashboardView .dashboard-paycheck-card{display:block;padding:13px!important}
+    #dashboardView .dashboard-paycheck-card>.big{font-size:26px;letter-spacing:-.025em}
+    #dashboardView .dashboard-paycheck-card>.btn{margin-top:9px!important;width:100%}
+    #dashboardView .bid-lifecycle-alert{padding:11px 13px;margin-bottom:10px}
+    #dashboardView .bid-lifecycle-title{font-size:15px}
+    #dashboardView .bid-lifecycle-copy{font-size:11px;line-height:1.4}
+    #dashboardView .bid-lifecycle-actions{margin-top:8px}
+    #dashboardView .bid-lifecycle-actions .btn{padding:8px 12px;min-height:44px;font-size:12px}
+    .nav{bottom:max(6px,calc(env(safe-area-inset-bottom) - 8px));padding:4px;gap:3px;border-radius:17px}
+    .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;min-height:48px;border-radius:12px;font-size:10px;line-height:1.15;white-space:nowrap}
+    .nav button::before{display:none!important;content:none!important}
+    .nav button svg{display:block;width:20px;height:20px;flex:none}.nav #nav-add svg{width:22px;height:22px;stroke-width:2.6}
+    .nav button:focus-visible,.crew-tools-compact-btn:focus-visible{outline:2px solid #69b4ef;outline-offset:2px}
+    .app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+    html[data-theme="dark"] #dashboardView .dashboard-grid>.dashboard-earnings{background:linear-gradient(145deg,#122d49,#1b4974)!important;border-color:#3b6285!important}
+    html[data-theme="dark"] #dashboardView .crew-tools-compact-btn .dash-tool-icon{background:#253c56;color:#c8e0fb}
+    html[data-theme="dark"] #dashboardView .crew-tools-compact-btn.trim .dash-tool-icon{background:#1b4237!important;color:#b4ebd5!important}
+    html[data-theme="dark"] #dashboardView .crew-tools-compact-btn.bid .dash-tool-icon{background:#3b3050!important;color:#dfccfa!important}
+    @media(min-width:701px){#dashboardView .dashboard-grid>.dashboard-earnings{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr);align-items:center}.dash-earnings-year{grid-column:auto;border-top:0;border-left:1px solid #ffffff30;padding:0 0 0 16px;display:block}.dash-earnings-year>.dash-earnings-sub{text-align:left;max-width:none}#dashboardView .crew-tools-compact-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:350px){.dash-earnings-main{font-size:23px}.dash-earnings-value{font-size:18px}.dash-earnings-label{font-size:9px}#dashboardView .dashboard-grid>.dashboard-earnings{gap:12px;padding:13px}.dash-earnings-hours{padding-left:9px}.nav button{font-size:9px}}
 </style>
 </head>
 <body>
@@ -2061,45 +2112,22 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
           <button class="btn" type="button" onclick="pushDismissDashboardPrompt()">Not Now</button>
         </div>
       </div>
-      <div class="card span4 stat"><div class="label">This month</div><div class="value" id="monthTotal">$0.00</div><div class="sub" id="monthCount">0 paid shifts</div></div>
-      <div class="card span4 stat"><div class="label"><span id="yearTotalLabel">Current year</span> total</div><div class="value" id="yearTotal">$0.00</div><div class="sub" id="yearHours">0:00 actual hours</div></div>
-      <div class="card span4 stat"><div class="label">Hours this month</div><div class="value" id="monthHours">0:00</div><div class="sub">Actual time</div></div>
+      <div class="card span12 dashboard-earnings" aria-label="Earnings summary">
+        <div class="dash-earnings-month"><div class="dash-earnings-label">This month</div><div class="dash-earnings-main" id="monthTotal">$0.00</div><div class="dash-earnings-sub" id="monthCount">0 paid shifts</div></div>
+        <div class="dash-earnings-hours"><div class="dash-earnings-label">Actual hours this month</div><div class="dash-earnings-value" id="monthHours">0:00</div></div>
+        <div class="dash-earnings-year"><div><div class="dash-earnings-label"><span id="yearTotalLabel">Current year</span> total</div><div class="dash-earnings-value" id="yearTotal">$0.00</div></div><div class="dash-earnings-sub" id="yearHours">0:00 actual hours</div></div>
+      </div>
 
       <div id="myJobDashboardCard" class="card span12 my-job-card">
         <div class="my-job-dash">
           <div>
-            <div id="myJobDashTitle" class="my-job-dash-title">Own a regular job?</div>
-            <div id="myJobDashSub" class="my-job-dash-sub">Add your job details to make daily entry faster.</div>
+            <div id="myJobDashTitle" class="my-job-dash-title">My Assignment</div>
+            <div id="myJobDashSub" class="my-job-dash-sub">Regular or relief crew? Set up quick entry. Extra List? No setup needed.</div>
           </div>
           <button id="myJobDashButton" class="btn small" onclick="openMyJobSettings()">Set up My Job</button>
         </div>
       </div>
 
-
-      <div class="card span12 crew-tools-compact-card">
-        <div class="section-title"><h2>Crew Book Tools</h2></div>
-        <div class="crew-tools-compact-grid">
-          <button id="dashboardTrimAssistantBtn" class="crew-tools-compact-btn trim" type="button" onclick="openTrimAssistant()">
-            <strong>Trim Assistant</strong><span>Find ownable jobs below your seniority position and filter by relief days, terminal, overtime, or Extra List IPMA.</span>
-          </button>
-          <button id="dashboardBidSheetBtn" class="crew-tools-compact-btn bid" type="button" onclick="openBidSheetAssistant()">
-            <strong>Bid Sheet Assistant</strong><span>View the latest advertised assignments with verified Crew Book schedules, relief days, overtime, and official job details.</span>
-          </button>
-          <button class="crew-tools-compact-btn" type="button" onclick="openQuickJobLookup()">
-            <strong>Quick Job Lookup</strong><span>Look up one assignment or browse the full current Crew Book by terminal and assignment type.</span>
-          </button>
-          <button class="crew-tools-compact-btn" type="button" onclick="openJobComparison()">
-            <strong>Job Comparison</strong><span>Compare multiple assignments by schedule, relief days, earnings, and official Crew Book pages.</span>
-          </button>
-          <button id="dashboardFutureGeneralPickBtn" class="crew-tools-compact-btn" type="button" onclick="openFutureGeneralPick()" hidden>
-            <strong>November General Pick</strong><span>Browse the November GO 203 assignments, compare jobs, and build your My Pick list before your turn.</span>
-          </button>
-        </div>
-        <button id="retirementWatchStrip" class="retirement-watch-strip" type="button" onclick="openRetirementWatch()" hidden>
-          <span class="retirement-watch-left"><span class="retirement-watch-icon">🚂</span><span class="retirement-watch-copy"><strong id="retirementWatchStripTitle">Retirement Watch 2K26</strong></span></span>
-          <span id="retirementWatchStripCount" class="retirement-watch-count">0 this year</span>
-        </button>
-      </div>
 
       <div class="card span12 recent-dashboard-card">
         <div class="section-title"><h2>Recent shifts</h2><button class="btn small" onclick="showView('history')">View all</button></div>
@@ -2127,6 +2155,31 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
           <div class="feature-card"><h3>Saved Jobs</h3><div class="big" id="dashSavedJobs">0</div><div class="mini">favorites ready for quick entry</div><button class="btn small" style="margin-top:10px" onclick="showView('savedjobs')">View favorites</button></div>
         </div>
       </div>
+      <div class="card span12 crew-tools-compact-card">
+        <div class="section-title"><h2>Crew Book Tools</h2></div>
+        <div class="crew-tools-compact-grid">
+          <button id="dashboardTrimAssistantBtn" class="crew-tools-compact-btn trim" type="button" onclick="openTrimAssistant()">
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg></span><strong>Trim Assistant</strong><span>Explore ownable jobs</span>
+          </button>
+          <button id="dashboardBidSheetBtn" class="crew-tools-compact-btn bid" type="button" onclick="openBidSheetAssistant()">
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8m-8 4h8m-8 4h5"/></svg></span><strong>Bid Sheet Assistant</strong><span>Plan and rank your bids</span>
+          </button>
+          <button class="crew-tools-compact-btn" type="button" onclick="openQuickJobLookup()">
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><strong>Quick Job Lookup</strong><span>Browse the Crew Book</span>
+          </button>
+          <button class="crew-tools-compact-btn" type="button" onclick="openJobComparison()">
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 17V9h4v8m3 0V4h4v13m3 0v-5h2v5"/></svg></span><strong>Job Comparison</strong><span>Compare schedules &amp; pay</span>
+          </button>
+          <button id="dashboardFutureGeneralPickBtn" class="crew-tools-compact-btn" type="button" onclick="openFutureGeneralPick()" hidden>
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m2 0h3m-8 3h3"/></svg></span><strong>November General Pick</strong><span>Browse and plan your pick</span>
+          </button>
+        </div>
+        <button id="retirementWatchStrip" class="retirement-watch-strip" type="button" onclick="openRetirementWatch()" hidden>
+          <span class="retirement-watch-left"><span class="retirement-watch-icon">🚂</span><span class="retirement-watch-copy"><strong id="retirementWatchStripTitle">Retirement Watch 2K26</strong></span></span>
+          <span id="retirementWatchStripCount" class="retirement-watch-count">0 this year</span>
+        </button>
+      </div>
+
     </div>
   </section>
 
@@ -3320,11 +3373,11 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
   </section>
 </div>
 
-<nav class="nav">
-  <button id="nav-dashboard" class="active" onclick="showView('dashboard')">Dashboard</button>
-  <button id="nav-add" onclick="newShift()">Add Shift</button>
-  <button id="nav-history" onclick="showView('history')">History</button>
-  <button id="nav-settings" onclick="showView('settings')">Settings</button>
+<nav class="nav" aria-label="Main navigation">
+  <button id="nav-dashboard" class="active" onclick="showView('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Dashboard</span></button>
+  <button id="nav-add" onclick="newShift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Add Shift</span></button>
+  <button id="nav-history" onclick="showView('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h6"/></svg><span>History</span></button>
+  <button id="nav-settings" onclick="showView('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 3-.6 2.5-2 .9-2.2-1.2-2 3.4 1.9 1.8v2.2l-1.9 1.8 2 3.4 2.2-1.2 2 .9L10 21h4l.6-2.5 2-.9 2.2 1.2 2-3.4-1.9-1.8v-2.2l1.9-1.8-2-3.4-2.2 1.2-2-.9L14 3z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
 </nav>
 
 
@@ -5754,8 +5807,8 @@ function renderMyJobUI(){
   if(settingsCard)settingsCard.style.display=trainee?'none':'';
   const title=document.getElementById('myJobDashTitle'),sub=document.getElementById('myJobDashSub'),btn=document.getElementById('myJobDashButton');
   if(dashCard)dashCard.classList.toggle('configured',configured);
-  if(title)title.textContent=configured?(j.type==='relief'?`My Relief Crew: ${j.reliefCrewNumber}`:`My Job: ${j.assignment}`):'Own a regular job?';
-  if(sub)sub.textContent=configured?(j.type==='relief'?'Assignments, terminals, and times are ready for quick entry.':`${canonicalLocation(j.location||'')} • daily schedule ready for quick entry`):'Add your job details to make daily entry faster.';
+  if(title)title.textContent=configured?(j.type==='relief'?`My Relief Crew: ${j.reliefCrewNumber}`:`My Job: ${j.assignment}`):'My Assignment';
+  if(sub)sub.textContent=configured?(j.type==='relief'?'Assignments, terminals, and times are ready for quick entry.':`${canonicalLocation(j.location||'')} • daily schedule ready for quick entry`):'Regular or relief crew? Set up quick entry. Extra List? No setup needed.';
   if(btn)btn.textContent=configured?'Edit My Job':'Set up My Job';
   const settingsSummary=document.getElementById('myJobSettingsSummary'),settingsSub=document.getElementById('myJobSettingsSub'),clearBtn=document.getElementById('clearMyJobBtn');
   if(settingsSummary)settingsSummary.textContent='My Job';
