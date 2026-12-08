@@ -10396,25 +10396,33 @@ function pushHasPendingSeniorityLaunch(){
   try{return sessionStorage.getItem(PUSH_PENDING_SENIORITY_KEY)==='1'||new URLSearchParams(window.location.search).get('seniority')==='1'}catch{return false}
 }
 function pushMarkPendingSeniorityLaunch(){try{sessionStorage.setItem(PUSH_PENDING_SENIORITY_KEY,'1')}catch{}}
-async function pushOpenSeniorityFromNotification(){
+let pushSeniorityLaunchInFlight=null,pushSeniorityRetryAfter=0;
+function pushOpenSeniorityFromNotification(){
   pushMarkPendingSeniorityLaunch();
-  try{showView('dashboard');window.scrollTo({top:0,behavior:'auto'})}catch{}
-  for(let i=0;i<32;i++){
-    if(typeof accountStartupResolved!=='undefined'&&accountStartupResolved&&String(activeWorkspaceUserId||''))break;
-    await new Promise(r=>setTimeout(r,250));
-  }
-  try{
-    showView('dashboard');
-    retirementWatchState.data=null;retirementWatchState.loadedAt=0;
-    await retirementWatchLoad(true);
-    showView('dashboard');
-    const strip=document.getElementById('retirementWatchStrip');
-    if(strip&&!strip.hidden)requestAnimationFrame(()=>requestAnimationFrame(()=>strip.scrollIntoView({behavior:'smooth',block:'center'})));
-    await new Promise(r=>setTimeout(r,350));
-    await openRetirementWatch();
-  }catch(err){console.warn('Seniority notification launch refresh failed:',err);return}
-  try{sessionStorage.removeItem(PUSH_PENDING_SENIORITY_KEY)}catch{}
-  try{const url=new URL(window.location.href);url.searchParams.delete('seniority');history.replaceState({},'',url.pathname+(url.search||''))}catch{}
+  if(pushSeniorityLaunchInFlight)return pushSeniorityLaunchInFlight;
+  if(Date.now()<pushSeniorityRetryAfter)return Promise.resolve(false);
+  const task=(async()=>{
+    try{
+      // Do not consume a notification until account restoration and the target UI succeed.
+      for(let i=0;i<32;i++){
+        if(typeof accountStartupResolved!=='undefined'&&accountStartupResolved&&String(activeWorkspaceUserId||''))break;
+        await new Promise(r=>setTimeout(r,250));
+      }
+      if(typeof accountStartupResolved==='undefined'||!accountStartupResolved||!String(activeWorkspaceUserId||''))return false;
+      showView('dashboard');window.scrollTo({top:0,behavior:'auto'});
+      retirementWatchState.data=null;retirementWatchState.loadedAt=0;
+      if(!await openRetirementWatch())return false;
+      showView('dashboard');
+      const strip=document.getElementById('retirementWatchStrip');
+      if(strip&&!strip.hidden)requestAnimationFrame(()=>requestAnimationFrame(()=>strip.scrollIntoView({behavior:'smooth',block:'center'})));
+      if(!document.getElementById('dashboardView')?.classList.contains('active')||!document.getElementById('retirementWatchModal')?.classList.contains('open'))return false;
+      try{sessionStorage.removeItem(PUSH_PENDING_SENIORITY_KEY)}catch{}
+      try{const url=new URL(window.location.href);url.searchParams.delete('seniority');history.replaceState({},'',url.pathname+(url.search||'')+url.hash)}catch{}
+      return true;
+    }catch(err){console.warn('Seniority notification launch refresh failed:',err);return false}
+  })();
+  pushSeniorityLaunchInFlight=task.then(ok=>{pushSeniorityRetryAfter=ok?0:Date.now()+5000;return ok}).finally(()=>{pushSeniorityLaunchInFlight=null});
+  return pushSeniorityLaunchInFlight;
 }
 function pushHasPendingDeadheadLaunch(){
   try{return sessionStorage.getItem(PUSH_PENDING_DEADHEAD_KEY)==='1'||new URLSearchParams(window.location.search).get('deadheadWatch')==='1'}catch{return false}
@@ -10477,12 +10485,12 @@ async function pushConsumeNotificationIntent(){
   try{
     const cache=await caches.open(PUSH_INTENT_CACHE);
     const response=await cache.match(PUSH_INTENT_URL);
-    if(!response)return;
+    if(!response){if(pushHasPendingSeniorityLaunch())await pushOpenSeniorityFromNotification();return;}
     let intent=null;
     try{intent=await response.json()}catch{}
     let handled=true;
     if(intent?.type==='EPL_NOTIFICATION_OPEN'&&intent?.notificationType==='bulletin_award')await pushOpenAwardFromNotification();
-    else if(intent?.type==='EPL_NOTIFICATION_OPEN'&&intent?.notificationType==='seniority')await pushOpenSeniorityFromNotification();
+    else if(intent?.type==='EPL_NOTIFICATION_OPEN'&&intent?.notificationType==='seniority')handled=await pushOpenSeniorityFromNotification();
     else if(intent?.type==='EPL_NOTIFICATION_OPEN'&&intent?.notificationType==='deadhead_watch')handled=await pushOpenDeadheadWatchFromNotification();
     if(handled)await cache.delete(PUSH_INTENT_URL);
   }catch(err){console.warn('Notification intent handoff failed:',err)}finally{pushIntentConsumeBusy=false}
@@ -10534,8 +10542,7 @@ async function pushCheckServerIntent(){
       await pushOpenAwardFromNotification();
       handled=true;
     }else if(intent.intent_type==='seniority'){
-      await pushOpenSeniorityFromNotification();
-      handled=true;
+      handled=await pushOpenSeniorityFromNotification();
     }else if(intent.intent_type==='deadhead_watch'){
       handled=await pushOpenDeadheadWatchFromNotification();
     }
@@ -13150,7 +13157,7 @@ async function retirementWatchLoad(force=false){
   }catch(err){console.warn('Retirement Watch load failed:',err);retirementWatchRender(null);return null}finally{retirementWatchState.loading=false}
 }
 async function openRetirementWatch(){
-  const data=await retirementWatchLoad(true);if(!data)return;
+  const data=await retirementWatchLoad(true);if(!data)return false;
   const year=Number(data.year||retirementWatchEasternYear()),count=Number(data.count||0),active=!!data.tracking_active,newest=Number(data.new_since_latest_roster||0),above=Number(data.new_above_you_since_latest_roster||0),matched=!!data.seniority_match_found;
   const title=document.getElementById('retirementWatchModalTitle'),num=document.getElementById('retirementWatchModalCount'),label=document.getElementById('retirementWatchModalCountLabel'),latest=document.getElementById('retirementWatchModalLatest'),update=document.getElementById('retirementWatchModalUpdate'),hist=document.getElementById('retirementWatchModalHistory');
   if(title)title.textContent=`🚂 Retirement Watch ${retirementWatchYearLabel(year)}`;if(num)num.textContent=active?String(count):'—';if(label)label.textContent=active?`engineer${count===1?'':'s'} retired/resigned this year`:'Annual tracking pending';
@@ -13167,7 +13174,7 @@ async function openRetirementWatch(){
     if(history.some(h=>Number(h.year)<year)){hist.hidden=false;hist.innerHTML=`<div style="font-weight:800;margin-bottom:4px">Year history</div>${history.filter(h=>Number(h.year)<=year).slice().sort((a,b)=>Number(b.year)-Number(a.year)).map(h=>`<div class="retirement-watch-history-row"><span>${escapeHTML(retirementWatchYearLabel(h.year))}</span><strong>${h.tracking_active===false?'Pending':Number(h.count||0)}</strong></div>`).join('')}`}
     else{hist.hidden=true;hist.innerHTML=''}
   }
-  document.getElementById('retirementWatchModal')?.classList.add('open');
+  const modal=document.getElementById('retirementWatchModal');if(!modal)return false;modal.classList.add('open');return modal.classList.contains('open');
 }
 function closeRetirementWatch(){document.getElementById('retirementWatchModal')?.classList.remove('open')}
 async function retirementWatchStartCurrentYear(){
