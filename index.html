@@ -1938,6 +1938,40 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
     html[data-theme="dark"] #dashboardView .crew-tools-compact-btn.bid .dash-tool-icon{background:#3b3050!important;color:#dfccfa!important}
     @media(min-width:701px){#dashboardView .dashboard-grid>.dashboard-earnings{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr);align-items:center}.dash-earnings-year{grid-column:auto;border-top:0;border-left:1px solid #ffffff30;padding:0 0 0 16px;display:block}.dash-earnings-year>.dash-earnings-sub{text-align:left;max-width:none}#dashboardView .crew-tools-compact-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
     @media(max-width:350px){.dash-earnings-main{font-size:23px}.dash-earnings-value{font-size:18px}.dash-earnings-label{font-size:9px}#dashboardView .dashboard-grid>.dashboard-earnings{gap:12px;padding:13px}.dash-earnings-hours{padding-left:9px}.nav button{font-size:9px}}
+
+    /* RC5B: cohesive Dashboard, with all deadline actions and original calculations retained. */
+    .app:has(#dashboardView.active)>.topbar{display:none}
+    .app:has(#dashboardView.active){padding-top:calc(10px + env(safe-area-inset-top))}
+    #dashboardView .dashboard-grid>.dashboard-earnings{order:0;display:block;padding:18px 18px 16px;border-radius:23px;background:linear-gradient(150deg,#0e2645,#123a60 72%,#174775);box-shadow:0 6px 16px #0b376822}
+    .dash-brand{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding-bottom:15px;margin-bottom:17px;border-bottom:1px solid #ffffff27}
+    .dash-brand h1{font-size:19px;margin:0;color:white;letter-spacing:-.035em}.dash-brand>span{font-size:10px;color:#c2d9ef}
+    .dash-earnings-main{font-size:clamp(31px,9vw,42px);letter-spacing:-.045em;margin-top:5px;overflow-wrap:anywhere}
+    .dash-earnings-month .dash-earnings-sub{font-size:12px;margin-top:5px}
+    .dash-earnings-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;border-top:1px solid #ffffff30;margin-top:17px;padding-top:13px}
+    #dashboardView .dash-earnings-year{grid-column:auto;display:block;border:0;padding:0;min-width:0}.dash-earnings-year>.dash-earnings-sub{text-align:left;max-width:none}
+    .dash-hero-paycheck{display:block;text-align:left;background:none;color:white;border:0;border-left:1px solid #ffffff30;padding:0 0 0 12px;min-width:0;cursor:pointer}.dash-hero-paycheck>*{display:block}.dash-hero-paycheck:focus-visible{outline:2px solid #a8d5ff;outline-offset:3px}
+    .dash-earnings-bottom .dash-earnings-value{font-size:clamp(17px,5.2vw,25px)}
+    .dash-notices{display:contents}.dash-notices>div{grid-column:1/-1;order:1;margin:0!important;box-shadow:none}
+    #dashboardView .dash-notices .btn{min-height:44px}.dash-notices .bid-lifecycle-actions .btn{width:auto}
+    #dashboardView .dashboard-grid>#pushDashboardPrompt{order:1}
+    #dashboardView .dash-quick-actions{order:2;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .dash-quick-actions .btn{min-height:47px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;border-radius:14px}.dash-quick-actions svg{width:19px;height:19px;flex:none}
+    body.billing-read-only .dash-quick-actions .primary{opacity:.48}
+    #dashboardView .dashboard-grid>#myJobDashboardCard{order:7;padding:10px 12px;box-shadow:none}#dashboardView .dashboard-grid>#myJobDashboardCard.configured{order:3}
+    #dashboardView .dashboard-grid>.recent-dashboard-card{order:4}#dashboardView .dashboard-grid>.pay-claims-card{order:5}#dashboardView .dashboard-grid>.crew-tools-compact-card{order:6}
+    #dashboardView .recent-dashboard-card,#dashboardView .pay-claims-card,#dashboardView .crew-tools-compact-card{background:transparent!important;border:0;box-shadow:none;padding:8px 2px 4px}
+    #dashboardView .section-title h2{font-size:19px;letter-spacing:-.025em}#dashboardView .section-title{margin-bottom:10px}
+    #dashboardView #recentShifts{gap:9px}
+    #dashboardView .dash-activity{display:flex;flex-direction:column;align-items:stretch;gap:5px;border-top:5px solid var(--history-accent);border-radius:15px;padding:10px 13px 8px;margin:0;min-width:0;min-height:0;cursor:pointer}
+    .dash-activity-head,.dash-activity-main{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+    .dash-activity-head{font-size:11px;color:var(--muted);font-weight:700}.dash-activity-head svg{flex:none}
+    .dash-activity-main>strong{font-size:18px;letter-spacing:-.025em;min-width:0;overflow-wrap:anywhere}.dash-activity-main .history-row-pay{font-size:18px;white-space:nowrap;flex:none}
+    .dash-activity-time{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.dash-activity-tags{display:flex;gap:4px;flex-wrap:wrap}.dash-activity-tags .badge{font-size:10px}
+    .dash-activity-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 8px}.dash-activity-foot .dash-activity-tags{flex:1 1 100px;min-width:0}#dashboardView .dash-activity-actions{justify-content:flex-end;gap:6px;margin-left:auto;flex:none}#dashboardView .dash-activity-actions .btn{min-height:44px;padding:6px 12px;font-size:11px}
+    #dashboardView .dash-activity.timeslip{border-top-color:var(--history-accent)}html[data-theme="dark"] #dashboardView .dash-activity{border-top-color:var(--history-accent)!important}
+    #dashboardView .dashboard-feature-grid .feature-card,#dashboardView .crew-tools-compact-btn{background:var(--card);border-color:var(--line)}
+    @media(min-width:701px){#dashboardView #recentShifts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#dashboardView .dash-earnings-main{font-size:42px}.dash-brand h1{font-size:23px}}
+    @media(max-width:350px){#dashboardView .dashboard-grid>.dashboard-earnings{padding:14px}.dash-earnings-bottom{gap:8px}.dash-hero-paycheck{padding-left:8px}.dash-activity-main>strong,.dash-activity-main .history-row-pay{font-size:16px}}
 </style>
 </head>
 <body>
@@ -2098,11 +2132,6 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
   <div id="billingReadOnlyBanner" class="billing-readonly-banner"><strong>Read-only mode.</strong> Your existing records remain available to view and export. Subscribe for $5/month to restore adding and editing shifts.</div>
 
   <section id="dashboardView" class="view active">
-    <div id="timeSlipDeadlineBanner" class="time-slip-deadline-banner" role="status"></div>
-    <div id="timeSlipWageBanner" class="time-slip-wage-banner" role="status"></div>
-    <div id="dashboardCommunityNotes" class="dashboard-community-notes" role="status"></div>
-    <div id="dashboardBidLifecycle" class="bid-lifecycle-alert" role="status" aria-live="polite"></div>
-    <div id="dashboardAwardAlert" class="award-alert" role="status" aria-live="polite"></div>
     <div class="grid dashboard-grid">
       <div id="pushDashboardPrompt" class="card span12" style="display:none;border:1px solid #bfd6ee;background:linear-gradient(180deg,#f7fbff,#eef6ff)">
         <div class="section-title" style="margin-bottom:8px"><h2 style="margin:0">🔔 Turn on EPL alerts</h2></div>
@@ -2113,16 +2142,30 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
         </div>
       </div>
       <div class="card span12 dashboard-earnings" aria-label="Earnings summary">
-        <div class="dash-earnings-month"><div class="dash-earnings-label">This month</div><div class="dash-earnings-main" id="monthTotal">$0.00</div><div class="dash-earnings-sub" id="monthCount">0 paid shifts</div></div>
-        <div class="dash-earnings-hours"><div class="dash-earnings-label">Actual hours this month</div><div class="dash-earnings-value" id="monthHours">0:00</div></div>
-        <div class="dash-earnings-year"><div><div class="dash-earnings-label"><span id="yearTotalLabel">Current year</span> total</div><div class="dash-earnings-value" id="yearTotal">$0.00</div></div><div class="dash-earnings-sub" id="yearHours">0:00 actual hours</div></div>
+        <div class="dash-brand"><h1>Engineer Pay Log</h1><span>For LIRR Engineers</span></div>
+        <div class="dash-earnings-month"><div class="dash-earnings-label" id="dashMonthLabel">This month</div><div class="dash-earnings-main" id="monthTotal">$0.00</div><div class="dash-earnings-sub"><span id="monthCount">0 paid shifts</span> <span aria-hidden="true">·</span> <span id="monthHours">0:00</span> actual hours</div></div>
+        <div class="dash-earnings-bottom">
+          <div class="dash-earnings-year"><div class="dash-earnings-label"><span id="yearTotalLabel">Current year</span> earnings</div><div class="dash-earnings-value" id="yearTotal">$0.00</div><div class="dash-earnings-sub" id="yearHours">0:00 actual hours</div></div>
+          <button type="button" class="dash-hero-paycheck" onclick="openPaychecks()"><span class="dash-earnings-label">Next paycheck · gross</span><strong class="dash-earnings-value" id="dashHeroPaycheck">$0.00</strong><span class="dash-earnings-sub" id="dashHeroPayday">View estimate</span></button>
+        </div>
+      </div>
+      <div class="dash-notices">
+    <div id="timeSlipDeadlineBanner" class="time-slip-deadline-banner" role="status"></div>
+    <div id="timeSlipWageBanner" class="time-slip-wage-banner" role="status"></div>
+    <div id="dashboardCommunityNotes" class="dashboard-community-notes" role="status"></div>
+    <div id="dashboardBidLifecycle" class="bid-lifecycle-alert" role="status" aria-live="polite"></div>
+    <div id="dashboardAwardAlert" class="award-alert" role="status" aria-live="polite"></div>
+      </div>
+      <div class="span12 dash-quick-actions">
+        <button class="btn primary" type="button" onclick="newShift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> Log a shift</button>
+        <button class="btn" type="button" onclick="openQuickJobLookup()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Find a job</button>
       </div>
 
       <div id="myJobDashboardCard" class="card span12 my-job-card">
         <div class="my-job-dash">
           <div>
-            <div id="myJobDashTitle" class="my-job-dash-title">My Assignment</div>
-            <div id="myJobDashSub" class="my-job-dash-sub">Regular or relief crew? Set up quick entry. Extra List? No setup needed.</div>
+            <div id="myJobDashTitle" class="my-job-dash-title">My Job</div>
+            <div id="myJobDashSub" class="my-job-dash-sub">Optional quick entry for regular jobs and relief crews.</div>
           </div>
           <button id="myJobDashButton" class="btn small" onclick="openMyJobSettings()">Set up My Job</button>
         </div>
@@ -5807,8 +5850,8 @@ function renderMyJobUI(){
   if(settingsCard)settingsCard.style.display=trainee?'none':'';
   const title=document.getElementById('myJobDashTitle'),sub=document.getElementById('myJobDashSub'),btn=document.getElementById('myJobDashButton');
   if(dashCard)dashCard.classList.toggle('configured',configured);
-  if(title)title.textContent=configured?(j.type==='relief'?`My Relief Crew: ${j.reliefCrewNumber}`:`My Job: ${j.assignment}`):'My Assignment';
-  if(sub)sub.textContent=configured?(j.type==='relief'?'Assignments, terminals, and times are ready for quick entry.':`${canonicalLocation(j.location||'')} • daily schedule ready for quick entry`):'Regular or relief crew? Set up quick entry. Extra List? No setup needed.';
+  if(title)title.textContent=configured?(j.type==='relief'?`My Relief Crew: ${j.reliefCrewNumber}`:`My Job: ${j.assignment}`):'My Job';
+  if(sub)sub.textContent=configured?(j.type==='relief'?'Assignments, terminals, and times are ready for quick entry.':`${canonicalLocation(j.location||'')} • daily schedule ready for quick entry`):'Optional quick entry for regular jobs and relief crews.';
   if(btn)btn.textContent=configured?'Edit My Job':'Set up My Job';
   const settingsSummary=document.getElementById('myJobSettingsSummary'),settingsSub=document.getElementById('myJobSettingsSub'),clearBtn=document.getElementById('clearMyJobBtn');
   if(settingsSummary)settingsSummary.textContent='My Job';
@@ -13180,6 +13223,14 @@ function shiftViewRevealReference(details){
     img.removeAttribute('data-crewbook-lazy-src');img.src=url;
   });
 }
+function savedShiftJobLabel(s){
+  const raw=String(s.assignment||'').trim();if(!raw)return 'Shift';
+  if(s.classDay||s.specialShift)return raw;
+  const key=normalizeCrewBookKey(raw);
+  if(!(/^\d+$/.test(key)||isHolidayCrewKey(key)||isYardCrewKey(key)||isYardReliefKey(key)||go203FatigueIsJob(key)))return raw;
+  try{const resolved=jobCompareResolveForDay(key,s.date);if(resolved?.hit&&resolved.state!=='missing'&&resolved.state!=='abolished')return `Job ${raw}`}catch(err){}
+  return raw;
+}
 function viewShiftReadOnly(id){
   const s=shifts.find(item=>String(item.id)===String(id));
   const modal=document.getElementById('shiftReadOnlyModal'),body=document.getElementById('shiftReadOnlyBody');
@@ -13187,7 +13238,7 @@ function viewShiftReadOnly(id){
   const c=calculate(s),hasPay=!!c&&!c.rateMissing&&Number.isFinite(c.total);
   const headline=s.classDay?'Class':(s.specialShift||s.assignment||'Shift');
   const normal=!s.classDay&&!s.specialShift,location=s.location?canonicalLocation(s.location):(s.specialCategory||''),terminal=s.location?terminalForValue(s.location):null;
-  const identity=normal&&location?location:headline,sub=normal&&location?(s.assignment?`Assignment ${s.assignment}`:'Shift'):(location&&location!==headline?location:'');
+  const identity=normal&&location?location:headline,sub=normal&&location?(s.assignment?savedShiftJobLabel(s):'Shift'):(location&&location!==headline?location:'');
   const flags=shiftViewRecordedFlags(s),crew=s.traineeMode?shiftViewCrewRow('Instructor',s.engineerName)+shiftViewCrewRow('Engineer IBM',s.engineerIBM):shiftViewCrewRow('Conductor',s.conductorName)+shiftViewCrewRow('Brakeman',s.brakemanName);
   const savedNotes=[s.notes?`<section class="shift-readonly-section"><h3>Notes</h3><div class="shift-readonly-note">${escapeHTML(s.notes)}</div></section>`:'',s.miscPenaltyDescription?`<section class="shift-readonly-section"><h3>Penalty details</h3><div class="shift-readonly-note">${escapeHTML(s.miscPenaltyDescription)}</div></section>`:''].join('');
   body.innerHTML=`<div class="shift-readonly-kicker">${escapeHTML(fullDateLabel(s.date))}</div><div class="shift-readonly-summary${terminal?' has-terminal':''}"${terminal?` style="--terminal-color:${escapeHTML(terminal.color)}"`:''}><h3>${escapeHTML(identity)}</h3>${sub||s.shiftType?`<div class="shift-readonly-identity"><span>${escapeHTML(sub)}</span>${s.shiftType?`<span class="shift-readonly-chip">${escapeHTML(s.shiftType)}</span>`:''}</div>`:''}</div>
@@ -13229,6 +13280,20 @@ function shiftHTML(s,options={}){
   }
 
   const safeShiftId=escapeHTML(s.id);
+  if(options.dashboard){
+    const normal=!s.classDay&&!s.specialShift,loc=normal&&s.location?canonicalLocation(s.location):'',job=normal?savedShiftJobLabel(s):(s.classDay?'Class':s.specialShift||'Shift');
+    const primary=loc||job,secondary=loc?job:'';
+    const dateLabel=new Date(s.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    const clock=normal&&s.start?`${escapeHTML(jobCompareTimeLabel(s.start))} – ${s.end?escapeHTML(jobCompareTimeLabel(s.end)):'…'}`:detail;
+    const fatigueExtra=options.showFatigue&&go203FatigueForShift(s)?.manual?`<div class="muted" style="font-size:11px">Published Type ${go203FatigueForShift(s).publishedType} • Engineer-recorded Type ${go203FatigueForShift(s).type}${go203FatigueForShift(s).overrideNote?` • ${escapeHTML(go203FatigueForShift(s).overrideNote)}`:''}</div>`:'';
+    return `<div class="history-list-row dash-activity${s.timeSlip?' timeslip':''}" style="--history-accent:${historyAccentColor(s)}" data-shift-id="${safeShiftId}" tabindex="0" role="group" aria-label="Shift ${escapeHTML(s.assignment||s.specialShift||'details')} on ${escapeHTML(fullDateLabel(s.date))}. Tap to view details." onclick="if(!event.target.closest('button,a,input,select,textarea'))viewShiftReadOnly(this.dataset.shiftId)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();viewShiftReadOnly(this.dataset.shiftId)}">
+      <div class="dash-activity-head"><span>${escapeHTML(dateLabel)}${secondary?' · '+escapeHTML(secondary):''}</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="dash-activity-main"><strong>${escapeHTML(primary)}</strong><span class="history-row-pay">${c&&!c.rateMissing?money(c.total):'—'}</span></div>
+      <div class="dash-activity-time">${clock}</div>${fatigueExtra}
+      <div class="dash-activity-foot"><div class="dash-activity-tags">${tags.join('')}</div>
+      <div class="dash-activity-actions history-row-actions"><button class="btn small" onclick="event.stopPropagation();duplicateShift(this.closest('.history-list-row').dataset.shiftId)">Duplicate</button><button class="btn small" onclick="event.stopPropagation();editShift(this.closest('.history-list-row').dataset.shiftId)">Edit</button></div></div>
+    </div>`;
+  }
   return `<div class="history-list-row${s.timeSlip?' timeslip':''}" style="--history-accent:${historyAccentColor(s)}" data-shift-id="${safeShiftId}" tabindex="0" role="group" aria-label="Shift ${escapeHTML(s.assignment||s.specialShift||'details')} on ${escapeHTML(fullDateLabel(s.date))}. Tap to view details." onclick="if(!event.target.closest('button,a,input,select,textarea'))viewShiftReadOnly(this.dataset.shiftId)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();viewShiftReadOnly(this.dataset.shiftId)}" title="Tap to view saved shift details">
     <div class="history-date-block"><div class="history-dow">${parts.dow}</div><div class="history-day">${parts.day}</div></div>
     <div class="history-accent" aria-hidden="true"></div>
@@ -13289,12 +13354,13 @@ function addShiftForCalendarDate(dateStr){if(!billingRequireWriteAccess())return
 function renderDashboard(){
   const valid=shifts.map(s=>({s,c:calculate(s)})).filter(x=>x.c&&!x.c.rateMissing).sort((a,b)=>b.s.date.localeCompare(a.s.date));
   const now=new Date(),ym=`${now.getFullYear()}-${pad(now.getMonth()+1)}`,month=valid.filter(x=>x.s.date.startsWith(ym));
+  const monthLabel=document.getElementById('dashMonthLabel');if(monthLabel)monthLabel.textContent=now.toLocaleDateString('en-US',{month:'long'})+' earnings';
   monthTotal.textContent=money(month.reduce((a,x)=>a+x.c.total,0));monthCount.textContent=`${month.length} paid shift${month.length===1?'':'s'}`;
   const currentYear=String(new Date().getFullYear()),yr=valid.filter(x=>x.s.date.startsWith(currentYear+'-'));const yearLabel=document.getElementById('yearTotalLabel');if(yearLabel)yearLabel.textContent=currentYear;yearTotal.textContent=money(yr.reduce((a,x)=>a+x.c.total,0));yearHours.textContent=`${fmtMinutes(yr.reduce((a,x)=>a+x.c.actual,0))} actual hours`;
-  const mh=document.getElementById('monthHours');if(mh)mh.textContent=fmtMinutes(month.reduce((a,x)=>a+(x.c.actual||0),0));recentShifts.innerHTML=valid.length?valid.slice(0,5).map(x=>shiftHTML(x.s,{showFatigue:fatigueBadgesVisible()})).join(''):'<div class="empty">No shifts saved yet.</div>';
+  const mh=document.getElementById('monthHours');if(mh)mh.textContent=fmtMinutes(month.reduce((a,x)=>a+(x.c.actual||0),0));recentShifts.innerHTML=valid.length?valid.slice(0,5).map(x=>shiftHTML(x.s,{showFatigue:fatigueBadgesVisible(),dashboard:true})).join(''):'<div class="empty">No shifts saved yet.</div>';
   const pi=paycheckInfo(0),amount=document.getElementById('dashPaycheckAmount'),dates=document.getElementById('dashPaycheckDates');
   const pendingToggle=document.getElementById('dashIncludePendingSlips'),pendingNote=document.getElementById('dashPendingSlipEstimateNote');if(pendingToggle)pendingToggle.checked=pi.includePending;if(pendingNote)pendingNote.textContent=pendingEstimateNote(pi);
-  if(amount)amount.textContent=money(pi.total);if(dates)dates.textContent=`${pi.periodStart.toLocaleDateString('en-US',{month:'short',day:'numeric'})}–${pi.periodEnd.toLocaleDateString('en-US',{month:'short',day:'numeric'})} • pays ${pi.payday.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+  if(amount)amount.textContent=money(pi.total);const heroAmount=document.getElementById('dashHeroPaycheck'),heroPayday=document.getElementById('dashHeroPayday');if(heroAmount)heroAmount.textContent=money(pi.total);if(heroPayday)heroPayday.textContent='Pays '+pi.payday.toLocaleDateString('en-US',{month:'short',day:'numeric'})+(pi.includePending?' · incl. pending':'')+' ›';if(dates)dates.textContent=`${pi.periodStart.toLocaleDateString('en-US',{month:'short',day:'numeric'})}–${pi.periodEnd.toLocaleDateString('en-US',{month:'short',day:'numeric'})} • pays ${pi.payday.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const netBlock=document.getElementById('dashNetEstimateBlock'),netAmount=document.getElementById('dashNetEstimate'),netRate=netTakeHomeRate();
   const showNet=netEstimatorEnabled()&&netRate!=null;
   if(netBlock)netBlock.style.display=showNet?'block':'none';
