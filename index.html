@@ -6365,7 +6365,19 @@ function crewBookGo203Rev4BannerHTML(key,date){
  return `<div class="crewbook-paper-banner"><strong>GO 203 • Revision 4 • Effective December 5, 2026</strong>${escapeHTML(GO203_PASSENGER_REV4_NOTES[k])}</div>`;
 }
 
-function crewBookPassengerRevision(date){const base=date>=CREW_BOOK_REV7_EFFECTIVE?{go:'202',revision:'7',paperRevision:'8',effective:CREW_BOOK_REV7_EFFECTIVE,paperEffective:CREW_BOOK_PAPER_REV8_EFFECTIVE,draft:false,jobs:CREW_BOOK_REV7_AUDITED_JOBS,relief:CREW_BOOK_RELIEF_REV7}:{go:'201',revision:'6',effective:'2026-07-06',draft:false,jobs:CREW_BOOK_REV6_AUDITED_JOBS,relief:CREW_BOOK_RELIEF};return crewBookGo203Rev4MergeRevision(crewBookGo203Rev3MergeRevision(crewBookGo203Rev2MergeRevision(crewBookProductionMergeRevision(base,date),date),date),date)}
+// Read-only render scope: avoid rebuilding the entire cloud Crew Book for each
+// schedule lookup. Always discard the scope before yielding or returning.
+let crewBookRenderScope=null;
+function withCrewBookRenderScope(work){
+  if(crewBookRenderScope)return work();
+  crewBookRenderScope={passenger:new Map(),yard:new Map()};
+  try{return work()}finally{crewBookRenderScope=null}
+}
+function crewBookPassengerRevision(date){
+  if(!crewBookRenderScope)return crewBookPassengerRevisionUncached(date);
+  const cache=crewBookRenderScope.passenger;if(!cache.has(date))cache.set(date,crewBookPassengerRevisionUncached(date));return cache.get(date);
+}
+function crewBookPassengerRevisionUncached(date){const base=date>=CREW_BOOK_REV7_EFFECTIVE?{go:'202',revision:'7',paperRevision:'8',effective:CREW_BOOK_REV7_EFFECTIVE,paperEffective:CREW_BOOK_PAPER_REV8_EFFECTIVE,draft:false,jobs:CREW_BOOK_REV7_AUDITED_JOBS,relief:CREW_BOOK_RELIEF_REV7}:{go:'201',revision:'6',effective:'2026-07-06',draft:false,jobs:CREW_BOOK_REV6_AUDITED_JOBS,relief:CREW_BOOK_RELIEF};return crewBookGo203Rev4MergeRevision(crewBookGo203Rev3MergeRevision(crewBookGo203Rev2MergeRevision(crewBookProductionMergeRevision(base,date),date),date),date)}
 function crewBookRevisionLabel(rev,prefix=''){if(!rev)return '';const lead=prefix?`${prefix} `:'';const production=String(rev.productionRevision||'').trim();if(production)return `${lead}GO ${rev.go} ${production}`;const paper=rev.paperRevision?` + Paper Rev. ${rev.paperRevision}`:'';return `${lead}GO ${rev.go} Rev. ${rev.revision}${paper}`}
 
 // 2026 Labor Day holiday coverage (GO 201 Rev. 6 Holiday Crews H-2 through H-6).
@@ -6530,6 +6542,10 @@ function crewBookRoadYardStagedPayload(date,options={}){
   return payload;
 }
 function crewBookRoadYardDatasetForDate(date,options={}){
+  if(!crewBookRenderScope||Object.keys(options||{}).length)return crewBookRoadYardDatasetUncached(date,options);
+  const cache=crewBookRenderScope.yard;if(!cache.has(date))cache.set(date,crewBookRoadYardDatasetUncached(date,options));return cache.get(date);
+}
+function crewBookRoadYardDatasetUncached(date,options={}){
   const payload=crewBookRoadYardStagedPayload(date,options);
   if(payload){const jobs={},relief={};for(const [key,row] of Object.entries(payload.jobs||{})){const normalized=crewBookRoadYardNormalizeStagedJob(key,row);if(normalized)jobs[normalizeCrewBookKey(key)]=normalized}for(const [key,row] of Object.entries(payload.reliefCrews||{}))relief[normalizeCrewBookKey(key)]=JSON.parse(JSON.stringify(row?.map||{}));return {source:'go203-stage-adapter',go:'203',revision:payload.sourceRevisionLabel||'GO 203',effective:String(payload.effectiveDate||date||''),stageId:futurePickProductionStageState?.stage?.id||'',jobs,relief,payload}}
   return {source:'bundled-yard-current',go:'201',revision:'Yard current',effective:'2026-07-06',stageId:'',jobs:CREW_BOOK_YARD_JOBS,relief:CREW_BOOK_YARD_RELIEF,payload:null};
@@ -7131,6 +7147,9 @@ function jobCompareCardHTML(key,date){
   </article>`;
 }
 function runJobComparison(showValidation=true){
+  return withCrewBookRenderScope(()=>runJobComparisonScoped(showValidation));
+}
+function runJobComparisonScoped(showValidation=true){
   initJobComparison();const date=document.getElementById('jobCompareDate')?.value,host=document.getElementById('jobCompareResults'),note=document.getElementById('jobCompareSourceNote');if(!host)return;
   const keys=jobCompareEnteredKeys();
   if(keys.length<2){if(showValidation)host.innerHTML='<div class="job-compare-error"><strong>Enter at least two assignments.</strong><br>Use one job field for each regular job or relief crew you want to compare.</div>';return}
@@ -7143,7 +7162,10 @@ function runJobComparison(showValidation=true){
 
 
 let QUICK_JOB_LOOKUP_MODE='lookup';
-function openQuickJobLookup(){bidSheetClearLookupReturn();showView('lookup');initQuickJobLookup()}
+let quickBrowseGeneration=0,quickBrowsePendingFrame=0,quickBrowsePendingTimer=0;
+function cancelQuickBrowseRender(){quickBrowseGeneration++;if(quickBrowsePendingFrame)cancelAnimationFrame(quickBrowsePendingFrame);if(quickBrowsePendingTimer)clearTimeout(quickBrowsePendingTimer);quickBrowsePendingFrame=quickBrowsePendingTimer=0;document.getElementById('quickBrowseList')?.removeAttribute('aria-busy')}
+function quickBrowseNextPaint(work){quickBrowsePendingFrame=requestAnimationFrame(()=>{quickBrowsePendingFrame=0;quickBrowsePendingTimer=setTimeout(()=>{quickBrowsePendingTimer=0;work()},0)})}
+function openQuickJobLookup(){bidSheetClearLookupReturn();showView('lookup')}
 function initQuickJobLookup(){
   const lookupDate=document.getElementById('quickLookupDate'),browseDate=document.getElementById('quickBrowseDate'),today=isoLocal(new Date());
   if(lookupDate&&!lookupDate.value)lookupDate.value=today;if(browseDate&&!browseDate.value)browseDate.value=lookupDate?.value||today;
@@ -7154,7 +7176,7 @@ function setQuickJobLookupMode(mode,focus=true){
   const lookupPane=document.getElementById('quickLookupPaneLookup'),browsePane=document.getElementById('quickLookupPaneBrowse'),lookupBtn=document.getElementById('quickLookupModeLookup'),browseBtn=document.getElementById('quickLookupModeBrowse');
   if(lookupPane)lookupPane.hidden=QUICK_JOB_LOOKUP_MODE!=='lookup';if(browsePane)browsePane.hidden=QUICK_JOB_LOOKUP_MODE!=='browse';if(lookupBtn)lookupBtn.classList.toggle('active',QUICK_JOB_LOOKUP_MODE==='lookup');if(browseBtn)browseBtn.classList.toggle('active',QUICK_JOB_LOOKUP_MODE==='browse');
   if(QUICK_JOB_LOOKUP_MODE==='browse'){const lookupDate=document.getElementById('quickLookupDate'),browseDate=document.getElementById('quickBrowseDate');if(browseDate&&!browseDate.value)browseDate.value=lookupDate?.value||isoLocal(new Date());renderQuickJobBrowse();if(focus)setTimeout(()=>document.getElementById('quickBrowseSearch')?.focus(),0)}
-  else if(focus)setTimeout(()=>document.getElementById('quickLookupJob')?.focus(),0);
+  else{cancelQuickBrowseRender();if(focus)setTimeout(()=>document.getElementById('quickLookupJob')?.focus(),0)}
 }
 function quickLookupDateChanged(value){const browseDate=document.getElementById('quickBrowseDate');if(browseDate&&value)browseDate.value=value;runQuickJobLookup(false)}
 function quickBrowseDateChanged(value){renderQuickJobBrowse()}
@@ -7188,15 +7210,42 @@ function quickBrowseMeta(item,date){
   const x=item.job?.extra;return `${x?.start&&x?.end?`${jobCompareTimeLabel(x.start)}–${jobCompareTimeLabel(x.end)} • `:''}${earn}`;
 }
 function renderQuickJobBrowse(){
+  cancelQuickBrowseRender();
+  if(QUICK_JOB_LOOKUP_MODE!=='browse'||!document.getElementById('lookupView')?.classList.contains('active'))return;
+  const generation=quickBrowseGeneration;
+  return withCrewBookRenderScope(()=>{
   const date=document.getElementById('quickBrowseDate')?.value||document.getElementById('quickLookupDate')?.value||isoLocal(new Date()),search=document.getElementById('quickBrowseSearch'),terminalSelect=document.getElementById('quickBrowseTerminal'),typeSelect=document.getElementById('quickBrowseType'),list=document.getElementById('quickBrowseList'),count=document.getElementById('quickBrowseCount'),note=document.getElementById('quickBrowseSourceNote');if(!list)return;
   const type=typeSelect?.value||'all',items=quickBrowseItems(date),typed=items.filter(item=>type==='all'||item.type===type),currentTerminal=terminalSelect?.value||'',terminals=quickBrowseUnique(typed.flatMap(item=>item.terminals||[])).sort((a,b)=>a.localeCompare(b));
-  if(terminalSelect){terminalSelect.innerHTML='<option value="">All terminals</option>'+terminals.map(t=>`<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');if(terminals.includes(currentTerminal))terminalSelect.value=currentTerminal}
+  if(terminalSelect){const options='<option value="">All terminals</option>'+terminals.map(t=>`<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');if(terminalSelect.dataset.quickBrowseOptions!==options){terminalSelect.innerHTML=options;terminalSelect.dataset.quickBrowseOptions=options}terminalSelect.value=terminals.includes(currentTerminal)?currentTerminal:''}
   const terminal=terminalSelect?.value||'',q=String(search?.value||'').trim().toLowerCase();let filtered=typed.filter(item=>!terminal||(item.terminals||[]).includes(terminal));if(q)filtered=filtered.filter(item=>`${item.key} ${quickBrowseTypeLabel(item.type)} ${(item.terminals||[]).join(' ')} ${(item.map?quickBrowseUnique(CREW_BOOK_DAYS.map(day=>item.map?.[day])).join(' '):'')}`.toLowerCase().includes(q));filtered.sort(quickBrowseSort);
-  if(count)count.textContent=`${filtered.length} assignment${filtered.length===1?'':'s'} • ${date}`;if(note){const rev=crewBookPassengerRevision(date);note.innerHTML=`<strong>${escapeHTML(crewBookRevisionLabel(rev,'Passenger'))}</strong> • Effective selection ${escapeHTML(date)}<br>Passenger assignments and Relief Crews come from that revision. Yard assignments use the current Yard Crew Book dataset. Relief Crew terminal filtering uses the terminals of covered assignments.`}
+  const label=`${filtered.length} assignment${filtered.length===1?'':'s'} • ${date}`;
+  if(note){const rev=crewBookPassengerRevision(date);note.innerHTML=`<strong>${escapeHTML(crewBookRevisionLabel(rev,'Passenger'))}</strong> • Effective selection ${escapeHTML(date)}<br>Passenger assignments and Relief Crews come from that revision. Yard assignments use the current Yard Crew Book dataset. Relief Crew terminal filtering uses the terminals of covered assignments.`}
+  if(count)count.textContent=label;
   if(!filtered.length){list.innerHTML='<div class="quick-browse-empty">No assignments match these filters.</div>';return}
-  list.innerHTML=filtered.map(item=>`<div class="quick-browse-card" role="button" tabindex="0" data-quick-browse-job="${escapeHTML(item.key)}"><div class="quick-browse-top"><div class="quick-browse-job">${escapeHTML(item.key)}</div><div class="quick-browse-type">${escapeHTML(quickBrowseTypeLabel(item.type))}</div></div><div class="quick-browse-terminal">${escapeHTML(quickBrowseTerminalSummary(item))}</div><div class="quick-browse-meta">${escapeHTML(quickBrowseMeta(item,date))}</div></div>`).join('');
-  list.querySelectorAll('[data-quick-browse-job]').forEach(card=>{const open=()=>quickBrowseOpenJob(card.dataset.quickBrowseJob,date);card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
+  const version=crewBookProductionState.version,stage=futurePickProductionStageState?.stage;
+  list.innerHTML='';list.setAttribute('aria-busy','true');
+  const loading=document.createElement('div');loading.className='quick-browse-empty';loading.textContent='Loading Crew Book assignments…';list.appendChild(loading);
+  // One delegated handler for both present and future cards; never attach handlers per card.
+  list.onclick=event=>{const card=event.target.closest?.('[data-quick-browse-job]');if(card&&list.contains(card)&&generation===quickBrowseGeneration)quickBrowseOpenJob(card.dataset.quickBrowseJob,date)};
+  list.onkeydown=event=>{const card=event.target.closest?.('[data-quick-browse-job]');if(card&&list.contains(card)&&generation===quickBrowseGeneration&&(event.key==='Enter'||event.key===' ')){event.preventDefault();quickBrowseOpenJob(card.dataset.quickBrowseJob,date)}};
+  let rendered=0;
+  const active=()=>generation===quickBrowseGeneration&&QUICK_JOB_LOOKUP_MODE==='browse'&&document.getElementById('lookupView')?.classList.contains('active');
+  const batch=()=>{
+    if(!active())return;
+    if(version!==crewBookProductionState.version||stage!==futurePickProductionStageState?.stage){renderQuickJobBrowse();return}
+    try{
+      // Reuse revision merges only within this synchronous slice. A cloud revision
+      // change between slices restarts the index; no stale schedule cache survives.
+      const html=withCrewBookRenderScope(()=>{const start=performance.now(),cards=[];do{const item=filtered[rendered+cards.length];cards.push(quickBrowseCardHTML(item,date))}while(rendered+cards.length<filtered.length&&cards.length<16&&performance.now()-start<12);rendered+=cards.length;return cards.join('')});
+      loading.insertAdjacentHTML('beforebegin',html);
+      if(count)count.textContent=rendered<filtered.length?`${rendered} of ${filtered.length} assignments loaded • ${date}`:label;
+      if(rendered<filtered.length){loading.textContent=`Loading remaining assignments… (${rendered} of ${filtered.length})`;quickBrowseNextPaint(batch)}else{loading.remove();list.removeAttribute('aria-busy')}
+    }catch(err){console.error('Quick Job Lookup browse render failed:',err);loading.textContent='Unable to load the remaining assignments. Change a filter or reopen Browse to retry.';list.removeAttribute('aria-busy');if(count)count.textContent=`${rendered} of ${filtered.length} assignments loaded • ${date}`}
+  };
+  quickBrowseNextPaint(batch);
+  });
 }
+function quickBrowseCardHTML(item,date){return `<div class="quick-browse-card" role="button" tabindex="0" data-quick-browse-job="${escapeHTML(item.key)}"><div class="quick-browse-top"><div class="quick-browse-job">${escapeHTML(item.key)}</div><div class="quick-browse-type">${escapeHTML(quickBrowseTypeLabel(item.type))}</div></div><div class="quick-browse-terminal">${escapeHTML(quickBrowseTerminalSummary(item))}</div><div class="quick-browse-meta">${escapeHTML(quickBrowseMeta(item,date))}</div></div>`}
 function quickBrowseOpenJob(key,date){const job=document.getElementById('quickLookupJob'),lookupDate=document.getElementById('quickLookupDate');if(job)job.value=key;if(lookupDate)lookupDate.value=date;setQuickJobLookupMode('lookup',false);runQuickJobLookup(false);requestAnimationFrame(()=>document.getElementById('quickLookupResult')?.scrollIntoView({behavior:'smooth',block:'start'}))}
 function compareQuickLookupJob(key,date){
   key=normalizeCrewBookKey(key);if(!key||!date)return;
@@ -7205,7 +7254,7 @@ function compareQuickLookupJob(key,date){
   const dateInput=document.getElementById('jobCompareDate');if(dateInput)dateInput.value=date;
   const host=document.getElementById('jobCompareJobRows');
   if(host){host.innerHTML='';addJobCompareRow(key,false);addJobCompareRow('',false)}
-  const results=document.getElementById('jobCompareResults');if(results)results.innerHTML='<div class="job-compare-empty">Add at least one more assignment, then tap Compare.</div>';
+  const results=document.getElementById('jobCompareResults');if(results)results.innerHTML='<div class="job-compare-empty">Job '+escapeHTML(key)+' added. Enter a second assignment above, then tap Compare.</div>';
   updateJobCompareRowControls();renderJobComparePayMode();
   setTimeout(()=>document.querySelectorAll('#jobCompareJobRows .job-compare-job-input')[1]?.focus(),0);
 }
@@ -7567,7 +7616,7 @@ async function communityReact(noteId,reaction){
   await communityLoadForLookup(COMMUNITY_CONTEXT.jobKey,COMMUNITY_CONTEXT.date);
 }
 
-function runQuickJobLookup(showValidation=true){QUICK_JOB_LOOKUP_MODE='lookup';initQuickJobLookup();const raw=(document.getElementById('quickLookupJob')?.value||'').trim(),date=document.getElementById('quickLookupDate')?.value,result=document.getElementById('quickLookupResult'),note=document.getElementById('quickLookupSourceNote');if(!result)return;if(!raw||!date){if(showValidation)result.innerHTML='<div class="quick-lookup-error"><strong>Enter an assignment and date.</strong><br>Both are required for a date-aware Crew Book lookup.</div>';return}const key=normalizeCrewBookKey(raw);result.innerHTML=quickLookupResultHTML(key,date);if(date!==GO203_THANKSGIVING_DATE)void communityLoadForLookup(key,date);if(note){const rev=crewBookPassengerRevision(date);note.innerHTML=date===GO203_THANKSGIVING_DATE?'<strong>Thanksgiving Day — November 26, 2026</strong> · GO 203 Rev. 2 holiday tables':`<strong>${escapeHTML(date)}</strong> · ${escapeHTML(crewBookRevisionLabel(rev,'Passenger'))}`;}}
+function runQuickJobLookup(showValidation=true){QUICK_JOB_LOOKUP_MODE='lookup';initQuickJobLookup();const raw=(document.getElementById('quickLookupJob')?.value||'').trim(),date=document.getElementById('quickLookupDate')?.value,result=document.getElementById('quickLookupResult'),note=document.getElementById('quickLookupSourceNote');if(!result)return;if(!raw||!date){if(showValidation)result.innerHTML='<div class="quick-lookup-error"><strong>Enter an assignment and date.</strong><br>Both are required for a date-aware Crew Book lookup.</div>';return}const key=normalizeCrewBookKey(raw);result.innerHTML=withCrewBookRenderScope(()=>quickLookupResultHTML(key,date));if(date!==GO203_THANKSGIVING_DATE)void communityLoadForLookup(key,date);if(note){const rev=crewBookPassengerRevision(date);note.innerHTML=date===GO203_THANKSGIVING_DATE?'<strong>Thanksgiving Day — November 26, 2026</strong> · GO 203 Rev. 2 holiday tables':`<strong>${escapeHTML(date)}</strong> · ${escapeHTML(crewBookRevisionLabel(rev,'Passenger'))}`;}}
 
 
 function renderCrewBookAssistUI(){
@@ -17190,7 +17239,7 @@ function trimDevClearFilters(){
 // ---- End developer roster PDF importer ----
 
 function renderAll(){developerApplyEnvironmentVisibility();crewOpsRender();void refreshRosterTraineeSafeguard();renderDashboard();renderHistory();renderTimeSlipCenter();renderSavedJobs();renderPaycheck();updateBackupUI();updateTraineeModeUI();trimDevUpdateModeAvailability();loadMyJobSettings();renderMyJobUI();renderCrewBookAssistUI();renderNetEstimatorSettings();renderTimeSlipWageSettings();loadVacationGrossSettings();syncFatigueBadgeDisplaySetting();syncShiftFatigueDisplaySetting();applyAppearance();setHistoryView(getHistoryView(),false);const v=document.getElementById('settingsAppVersion');if(v)v.textContent=APP_VERSION;updateInstallSettingsVisibility();renderMyJobWeekPreview();billingRenderUI();void pushRenderSettings();void pushRenderDashboardPrompt()}
-function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));const view=document.getElementById(v+'View');if(view)view.classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));const n=document.getElementById('nav-'+v);if(n)n.classList.add('active');if(v==='dashboard'){trimDevUpdateModeAvailability();void renderDashboardCommunityNotes();void bidLifecycleLoad(false);void pushRenderDashboardPrompt();setTimeout(()=>void renderDashboardCommunityNotes(),350)}if(v==='history')renderHistory();if(v==='timeslips')renderTimeSlipCenter();if(v==='savedjobs')renderSavedJobs();if(v==='paychecks')renderPaycheck();if(v==='comparison'){if(!trimCompareLaunchPending)trimCompareOpeningFromTrim=false;trimCompareSyncReturnButton();initJobComparison();}else if(trimCompareOpeningFromTrim){trimCompareOpeningFromTrim=false;trimCompareSyncReturnButton();}if(v==='lookup')initQuickJobLookup();if(v==='futurepick')renderFutureGeneralPickFoundation();if(v==='trim'){if(trimCompareSkipNextTrimReload)trimCompareSkipNextTrimReload=false;else void trimDevLoad(false);}if(v==='bid')void bidSheetLoad(false);if(v==='settings'){updateBackupUI();loadMyJobSettings();renderCrewBookAssistUI();renderNetEstimatorSettings();renderTimeSlipWageSettings();loadVacationGrossSettings();syncFatigueBadgeDisplaySetting();syncShiftFatigueDisplaySetting();applyAppearance();updateInstallSettingsVisibility();developerRenderTestState();crewOpsRender();void rosterCheckAdmin();void refreshRosterTraineeSafeguard()}renderMyJobUI()}
+function showView(v){if(v!=='lookup')cancelQuickBrowseRender();document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));const view=document.getElementById(v+'View');if(view)view.classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));const n=document.getElementById('nav-'+v);if(n)n.classList.add('active');if(v==='dashboard'){trimDevUpdateModeAvailability();void renderDashboardCommunityNotes();void bidLifecycleLoad(false);void pushRenderDashboardPrompt();setTimeout(()=>void renderDashboardCommunityNotes(),350)}if(v==='history')renderHistory();if(v==='timeslips')renderTimeSlipCenter();if(v==='savedjobs')renderSavedJobs();if(v==='paychecks')renderPaycheck();if(v==='comparison'){if(!trimCompareLaunchPending)trimCompareOpeningFromTrim=false;trimCompareSyncReturnButton();initJobComparison();}else if(trimCompareOpeningFromTrim){trimCompareOpeningFromTrim=false;trimCompareSyncReturnButton();}if(v==='lookup')initQuickJobLookup();if(v==='futurepick')renderFutureGeneralPickFoundation();if(v==='trim'){if(trimCompareSkipNextTrimReload)trimCompareSkipNextTrimReload=false;else void trimDevLoad(false);}if(v==='bid')void bidSheetLoad(false);if(v==='settings'){updateBackupUI();loadMyJobSettings();renderCrewBookAssistUI();renderNetEstimatorSettings();renderTimeSlipWageSettings();loadVacationGrossSettings();syncFatigueBadgeDisplaySetting();syncShiftFatigueDisplaySetting();applyAppearance();updateInstallSettingsVisibility();developerRenderTestState();crewOpsRender();void rosterCheckAdmin();void refreshRosterTraineeSafeguard()}renderMyJobUI()}
 function getFilteredHistoryShifts(){
   const q=(document.getElementById('historySearch')?.value||'').toLowerCase();
   return shifts.filter(s=>[
