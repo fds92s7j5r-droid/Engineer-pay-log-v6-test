@@ -1972,6 +1972,29 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
     #dashboardView .dashboard-feature-grid .feature-card,#dashboardView .crew-tools-compact-btn{background:var(--card);border-color:var(--line)}
     @media(min-width:701px){#dashboardView #recentShifts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#dashboardView .dash-earnings-main{font-size:42px}.dash-brand h1{font-size:23px}}
     @media(max-width:350px){#dashboardView .dashboard-grid>.dashboard-earnings{padding:14px}.dash-earnings-bottom{gap:8px}.dash-hero-paycheck{padding-left:8px}.dash-activity-main>strong,.dash-activity-main .history-row-pay{font-size:16px}}
+
+    /* RC5C: compact earnings, job-first preview cards, Crew Book access restored. */
+    #dashboardView .dashboard-grid>.dashboard-earnings{padding:12px 15px;border-radius:17px}
+    #dashboardView .dash-brand{padding:0;margin:0 0 8px;border:0;gap:2px 8px}
+    #dashboardView .dash-brand h1{font-size:16px;line-height:1.2}
+    #dashboardView .dash-brand>span{font-size:10px}
+    #dashboardView .dash-earnings-main{font-size:clamp(24px,7vw,32px);line-height:1.1;margin-top:2px}
+    #dashboardView .dash-earnings-month .dash-earnings-sub{font-size:11px;margin-top:3px}
+    #dashboardView .dash-earnings-bottom{margin-top:8px;padding-top:7px;gap:8px}
+    #dashboardView .dash-earnings-bottom .dash-earnings-value{font-size:clamp(16px,4.7vw,21px);margin-top:2px}
+    #dashboardView .dash-earnings-bottom .dash-earnings-sub{font-size:10px;margin-top:2px}
+    #dashboardView .dash-hero-paycheck{min-height:44px;padding-left:9px}
+    #dashboardView .dashboard-grid>.crew-tools-compact-card{order:2}
+    #dashboardView .crew-tools-compact-grid{gap:7px}
+    #dashboardView .crew-tools-compact-btn{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;justify-content:initial;min-height:55px;padding:8px;gap:6px;border-radius:12px}
+    #dashboardView .crew-tools-compact-btn .dash-tool-icon{width:26px;height:26px;margin:0;grid-row:1/3;align-self:center}
+    #dashboardView .crew-tools-compact-btn strong{font-size:12px;line-height:1.2;align-self:end}
+    #dashboardView .crew-tools-compact-btn span:not(.dash-tool-icon){font-size:10px;line-height:1.2;grid-column:2;align-self:start}
+    #dashboardView .dash-activity-main>strong{font-size:19px}
+    #dashboardView .dash-activity-terminal{font-weight:600;color:var(--muted)}
+    #dashboardView .dash-activity{gap:4px;padding:8px 12px 6px}
+    #dashboardView .dash-activity-actions .btn{padding:4px 10px}
+    @media(max-width:350px){#dashboardView .dashboard-grid>.dashboard-earnings{padding:11px 12px}#dashboardView .crew-tools-compact-btn{grid-template-columns:23px minmax(0,1fr);padding:7px;gap:4px}#dashboardView .crew-tools-compact-btn .dash-tool-icon{width:23px;height:23px}#dashboardView .crew-tools-compact-btn strong{font-size:11px}}
 </style>
 </head>
 <body>
@@ -2156,9 +2179,30 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
     <div id="dashboardBidLifecycle" class="bid-lifecycle-alert" role="status" aria-live="polite"></div>
     <div id="dashboardAwardAlert" class="award-alert" role="status" aria-live="polite"></div>
       </div>
-      <div class="span12 dash-quick-actions">
-        <button class="btn primary" type="button" onclick="newShift()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> Log a shift</button>
-        <button class="btn" type="button" onclick="openQuickJobLookup()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Find a job</button>
+
+      <div class="card span12 crew-tools-compact-card">
+        <div class="section-title"><h2>Crew Book Tools</h2></div>
+        <div class="crew-tools-compact-grid">
+          <button id="dashboardTrimAssistantBtn" class="crew-tools-compact-btn trim" type="button" onclick="openTrimAssistant()">
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg></span><strong>Trim Assistant</strong><span>Explore ownable jobs</span>
+          </button>
+          <button id="dashboardBidSheetBtn" class="crew-tools-compact-btn bid" type="button" onclick="openBidSheetAssistant()">
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8m-8 4h8m-8 4h5"/></svg></span><strong>Bid Sheet Assistant</strong><span>Plan and rank your bids</span>
+          </button>
+          <button class="crew-tools-compact-btn" type="button" onclick="openQuickJobLookup()">
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><strong>Quick Job Lookup</strong><span>Browse the Crew Book</span>
+          </button>
+          <button class="crew-tools-compact-btn" type="button" onclick="openJobComparison()">
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 17V9h4v8m3 0V4h4v13m3 0v-5h2v5"/></svg></span><strong>Job Comparison</strong><span>Compare schedules &amp; pay</span>
+          </button>
+          <button id="dashboardFutureGeneralPickBtn" class="crew-tools-compact-btn" type="button" onclick="openFutureGeneralPick()" hidden>
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m2 0h3m-8 3h3"/></svg></span><strong>November General Pick</strong><span>Browse and plan your pick</span>
+          </button>
+        </div>
+        <button id="retirementWatchStrip" class="retirement-watch-strip" type="button" onclick="openRetirementWatch()" hidden>
+          <span class="retirement-watch-left"><span class="retirement-watch-icon">🚂</span><span class="retirement-watch-copy"><strong id="retirementWatchStripTitle">Retirement Watch 2K26</strong></span></span>
+          <span id="retirementWatchStripCount" class="retirement-watch-count">0 this year</span>
+        </button>
       </div>
 
       <div id="myJobDashboardCard" class="card span12 my-job-card">
@@ -2198,30 +2242,7 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
           <div class="feature-card"><h3>Saved Jobs</h3><div class="big" id="dashSavedJobs">0</div><div class="mini">favorites ready for quick entry</div><button class="btn small" style="margin-top:10px" onclick="showView('savedjobs')">View favorites</button></div>
         </div>
       </div>
-      <div class="card span12 crew-tools-compact-card">
-        <div class="section-title"><h2>Crew Book Tools</h2></div>
-        <div class="crew-tools-compact-grid">
-          <button id="dashboardTrimAssistantBtn" class="crew-tools-compact-btn trim" type="button" onclick="openTrimAssistant()">
-            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg></span><strong>Trim Assistant</strong><span>Explore ownable jobs</span>
-          </button>
-          <button id="dashboardBidSheetBtn" class="crew-tools-compact-btn bid" type="button" onclick="openBidSheetAssistant()">
-            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8m-8 4h8m-8 4h5"/></svg></span><strong>Bid Sheet Assistant</strong><span>Plan and rank your bids</span>
-          </button>
-          <button class="crew-tools-compact-btn" type="button" onclick="openQuickJobLookup()">
-            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><strong>Quick Job Lookup</strong><span>Browse the Crew Book</span>
-          </button>
-          <button class="crew-tools-compact-btn" type="button" onclick="openJobComparison()">
-            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 17V9h4v8m3 0V4h4v13m3 0v-5h2v5"/></svg></span><strong>Job Comparison</strong><span>Compare schedules &amp; pay</span>
-          </button>
-          <button id="dashboardFutureGeneralPickBtn" class="crew-tools-compact-btn" type="button" onclick="openFutureGeneralPick()" hidden>
-            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m2 0h3m-8 3h3"/></svg></span><strong>November General Pick</strong><span>Browse and plan your pick</span>
-          </button>
-        </div>
-        <button id="retirementWatchStrip" class="retirement-watch-strip" type="button" onclick="openRetirementWatch()" hidden>
-          <span class="retirement-watch-left"><span class="retirement-watch-icon">🚂</span><span class="retirement-watch-copy"><strong id="retirementWatchStripTitle">Retirement Watch 2K26</strong></span></span>
-          <span id="retirementWatchStripCount" class="retirement-watch-count">0 this year</span>
-        </button>
-      </div>
+
 
     </div>
   </section>
@@ -13282,14 +13303,14 @@ function shiftHTML(s,options={}){
   const safeShiftId=escapeHTML(s.id);
   if(options.dashboard){
     const normal=!s.classDay&&!s.specialShift,loc=normal&&s.location?canonicalLocation(s.location):'',job=normal?savedShiftJobLabel(s):(s.classDay?'Class':s.specialShift||'Shift');
-    const primary=loc||job,secondary=loc?job:'';
+    const primary=job;
     const dateLabel=new Date(s.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
     const clock=normal&&s.start?`${escapeHTML(jobCompareTimeLabel(s.start))} – ${s.end?escapeHTML(jobCompareTimeLabel(s.end)):'…'}`:detail;
     const fatigueExtra=options.showFatigue&&go203FatigueForShift(s)?.manual?`<div class="muted" style="font-size:11px">Published Type ${go203FatigueForShift(s).publishedType} • Engineer-recorded Type ${go203FatigueForShift(s).type}${go203FatigueForShift(s).overrideNote?` • ${escapeHTML(go203FatigueForShift(s).overrideNote)}`:''}</div>`:'';
     return `<div class="history-list-row dash-activity${s.timeSlip?' timeslip':''}" style="--history-accent:${historyAccentColor(s)}" data-shift-id="${safeShiftId}" tabindex="0" role="group" aria-label="Shift ${escapeHTML(s.assignment||s.specialShift||'details')} on ${escapeHTML(fullDateLabel(s.date))}. Tap to view details." onclick="if(!event.target.closest('button,a,input,select,textarea'))viewShiftReadOnly(this.dataset.shiftId)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();viewShiftReadOnly(this.dataset.shiftId)}">
-      <div class="dash-activity-head"><span>${escapeHTML(dateLabel)}${secondary?' · '+escapeHTML(secondary):''}</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="dash-activity-head"><span>${escapeHTML(dateLabel)}</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
       <div class="dash-activity-main"><strong>${escapeHTML(primary)}</strong><span class="history-row-pay">${c&&!c.rateMissing?money(c.total):'—'}</span></div>
-      <div class="dash-activity-time">${clock}</div>${fatigueExtra}
+      <div class="dash-activity-time">${loc&&s.start?`<span class="dash-activity-terminal">${escapeHTML(loc)}</span><span aria-hidden="true"> · </span>`:''}${clock}</div>${fatigueExtra}
       <div class="dash-activity-foot"><div class="dash-activity-tags">${tags.join('')}</div>
       <div class="dash-activity-actions history-row-actions"><button class="btn small" onclick="event.stopPropagation();duplicateShift(this.closest('.history-list-row').dataset.shiftId)">Duplicate</button><button class="btn small" onclick="event.stopPropagation();editShift(this.closest('.history-list-row').dataset.shiftId)">Edit</button></div></div>
     </div>`;
