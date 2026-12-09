@@ -554,11 +554,14 @@ html[data-theme="dark"] .fatigue-informational-warning{background:#413615;color:
 .history-list-row{cursor:pointer}
 .history-list-row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* RC4 — saved shift experience, scoped to the read-only viewer. */
-#shiftReadOnlyModal .modal-card{width:min(640px,calc(100% - 16px));max-height:92vh;max-height:92dvh;margin:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:20px}
+/* RC6C: reserve the actual safe area outside the scrollable viewer. The portrait fallback also covers iOS standalone sessions reporting a zero top inset. */
+#shiftReadOnlyModal{--shift-view-safe-top:env(safe-area-inset-top,0px);--shift-view-safe-bottom:env(safe-area-inset-bottom,0px);padding:calc(var(--shift-view-safe-top) + 8px) calc(env(safe-area-inset-right,0px) + 8px) calc(var(--shift-view-safe-bottom) + 8px) calc(env(safe-area-inset-left,0px) + 8px);box-sizing:border-box}
+@media(max-width:620px) and (orientation:portrait){#shiftReadOnlyModal{padding-top:max(64px,calc(var(--shift-view-safe-top) + 8px))}}
+#shiftReadOnlyModal .modal-card{width:min(640px,100%);max-height:min(92vh,100%);max-height:min(92dvh,100%);min-height:0;margin:0;border-radius:20px}
 #shiftReadOnlyModal .modal-head{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 #shiftReadOnlyModal .modal-head h2{margin:0;font-size:20px}
 #shiftReadOnlyModal .modal-body{padding:14px 16px 18px;overscroll-behavior:contain}
-#shiftReadOnlyModal .modal-foot{padding:9px 16px calc(9px + env(safe-area-inset-bottom));}
+#shiftReadOnlyModal .modal-foot{padding:9px 16px;}
 #shiftReadOnlyModal .modal-foot .btn{min-height:44px}
 .shift-readonly-close{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
 .shift-readonly-kicker{color:var(--muted);font-size:12px;font-weight:750;margin:0 0 8px}
@@ -2217,7 +2220,7 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
         <div class="section-title"><h2>Crew Book Tools</h2></div>
         <div class="crew-tools-compact-grid">
           <button id="dashboardTrimAssistantBtn" class="crew-tools-compact-btn trim" type="button" onclick="openTrimAssistant()">
-            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg></span><strong>Trim Assistant</strong><span>Explore ownable jobs</span>
+            <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg></span><strong>Trim Assistant</strong><span>Find jobs below you</span>
           </button>
           <button id="dashboardBidSheetBtn" class="crew-tools-compact-btn bid" type="button" onclick="openBidSheetAssistant()">
             <span class="dash-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8m-8 4h8m-8 4h5"/></svg></span><strong>Bid Sheet Assistant</strong><span>Plan and rank your bids</span>
