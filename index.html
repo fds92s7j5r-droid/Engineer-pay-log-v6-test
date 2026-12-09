@@ -2078,6 +2078,31 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
 #shiftForm :is(#payFlagsField,#penaltiesField,#unscheduledOTField) label.check:has(>input:checked){border-color:var(--brand2);box-shadow:inset 0 0 0 1px var(--brand2)}
 #shiftForm :is(#payFlagsField,#penaltiesField) .checks{gap:6px}
 #shiftForm #crewBookViewShiftBtn{margin-left:5px!important}
+
+/* RC8 Time Slip experience: scoped layout, no data changes. */
+#shiftForm .rc8-slip-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#shiftForm .rc8-slip-top .subhead{margin:0}
+#shiftForm .rc8-slip-fold{margin:10px 0 0}
+#shiftForm .rc8-slip-fold .time-slip-grid{grid-template-columns:minmax(0,1fr)}
+#shiftForm .rc8-slip-fold .time-slip-claim-code-panel,#shiftForm .rc8-slip-fold .time-slip-wage-panel,#shiftForm .rc8-slip-fold .time-slip-photo-panel{margin-top:10px;padding-top:10px}
+#shiftForm #rc8Photos .time-slip-photo-panel{margin-top:0;padding-top:0;border-top:0}
+#timeSlipCenter .rc8-slip-group{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+#timeSlipCenter .rc8-slip-group summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px;min-height:44px;gap:8px;color:var(--ink)}
+#timeSlipCenter .rc8-slip-group summary::-webkit-details-marker{display:none}
+#timeSlipCenter .rc8-slip-group summary span{color:var(--muted);font-size:12px;font-weight:700}
+#timeSlipCenter .rc8-slip-group-body{padding:0 9px 9px;display:grid;gap:9px}
+#timeSlipCenter .rc8-slip-card{border:1px solid var(--line);border-top:4px solid var(--rc8-stripe);border-radius:12px;padding:10px 12px;background:var(--card);min-width:0;overflow-wrap:anywhere}
+#timeSlipCenter .rc8-slip-card-top,#timeSlipCenter .rc8-slip-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#timeSlipCenter .rc8-slip-card-top{color:var(--muted);font-size:12px;font-weight:700}
+#timeSlipCenter .rc8-slip-card-title{font-size:17px;margin:3px 0}
+#timeSlipCenter .rc8-slip-location,#timeSlipCenter .rc8-slip-meta{color:var(--muted);font-size:12px;line-height:1.5}
+#timeSlipCenter .rc8-slip-meta{margin-top:6px}
+#timeSlipCenter .rc8-slip-actions{display:flex;justify-content:flex-end;margin-top:5px}
+#timeSlipCenter .rc8-slip-view,#timeSlipCenter .rc8-slip-actions .btn{min-height:32px;padding:5px 10px}
+#timeSlipCenter .timeslip-summary{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#timeSlipCenter .timeslip-summary .statbox{padding:9px;min-width:0;font-size:11px;overflow-wrap:anywhere}
+#timeSlipCenter .timeslip-summary .num{font-size:21px}
+@media(min-width:700px){#timeSlipCenter .timeslip-summary{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -4044,16 +4069,12 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
         <div id="timeSlipField" class="field full">
           <label class="check time-slip-check"><input id="timeSlipFlag" type="checkbox" onchange="toggleTimeSlip()"> Time Slip</label>
           <div id="timeSlipWrap" class="time-slip-panel">
-            <div class="subhead">Time Slip Tracking</div>
-            <div class="time-slip-grid">
-              <div class="field full"><label>Date Written</label><input id="timeSlipWritten" type="date" onchange="renderTimeSlipDeadlinePreview();calculatePreview()"></div>
+            <div class="rc8-slip-top"><div class="subhead">Time Slip Tracking</div><span id="rc8SlipState" class="badge timeslip" aria-live="polite">Needs Submission</span></div>
               <div id="timeSlipDeadlineInfo" class="time-slip-deadline-info field full" style="display:none"></div>
-              <div class="field full"><label>Date Submitted</label><input id="timeSlipSubmitted" type="date" onchange="handleTimeSlipSubmittedChange()"></div>
-              <div class="field full"><label>Date Confirmed Received</label><input id="timeSlipConfirmedReceived" type="date" onchange="handleTimeSlipConfirmedReceivedChange()"><div class="time-slip-status-hint">Optional. Once Wage Examiners confirms the slip is on file, recording the date silences follow-up reminders while the slip remains Pending.</div></div>
-              <div class="field full"><label>Location Submitted</label><input id="timeSlipLocation" placeholder="e.g. Jamaica" oninput="calculatePreview()" onchange="calculatePreview()"></div>
-              <div class="field full"><label>Overall status (fallback)</label><select id="timeSlipStatus" onchange="handleTimeSlipStatusChange()"><option value="Pending">Pending</option><option value="Paid">Paid</option><option value="Denied">Denied</option></select><div id="timeSlipStatusHint" class="time-slip-status-hint"></div></div>
-              <div class="field full"><label>Date Paid / Denied</label><input id="timeSlipResolved" type="date" onchange="calculatePreview()"></div>
-            </div>
+            <details id="rc8Claims" class="entry-fold rc8-slip-fold" open><summary><span class="entry-fold-copy"><strong>Claim details</strong><span class="entry-fold-sub" id="rc8ClaimsSummary">Claim types, amounts and results</span></span><span class="entry-fold-arrow" aria-hidden="true"></span></summary><div class="entry-fold-body">
+<div class="time-slip-grid">
+              <div class="field full"><label>Date Written</label><input id="timeSlipWritten" type="date" onchange="renderTimeSlipDeadlinePreview();calculatePreview()"></div>
+</div>
             <div class="time-slip-claim-code-panel">
               <div class="subhead">Claim Type / Code</div>
               <p class="time-slip-claim-code-lead">EPL calculates supported claims. For a partial denial, enter the time denied from the letter.</p>
@@ -4063,6 +4084,15 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
               <div class="time-slip-status-hint"><strong>GitHub preview:</strong> Shift saves stay on this testing device; shift cloud sync is disabled.</div>
               <button id="timeSlipAddClaimCode" class="btn small time-slip-claim-add" type="button" onclick="addTimeSlipClaimCodeRow()">+ Add claim code</button>
             </div>
+            </div></details>
+            <details id="rc8Submission" class="entry-fold rc8-slip-fold"><summary><span class="entry-fold-copy"><strong>Submission &amp; follow-up</strong><span class="entry-fold-sub" id="rc8SubmissionSummary">Dates, status and Wage Examiners</span></span><span class="entry-fold-arrow" aria-hidden="true"></span></summary><div class="entry-fold-body">
+            <div class="time-slip-grid">
+              <div class="field full"><label>Date Submitted</label><input id="timeSlipSubmitted" type="date" onchange="handleTimeSlipSubmittedChange()"></div>
+              <div class="field full"><label>Date Confirmed Received</label><input id="timeSlipConfirmedReceived" type="date" onchange="handleTimeSlipConfirmedReceivedChange()"><div class="time-slip-status-hint">Optional. Once Wage Examiners confirms the slip is on file, recording the date silences follow-up reminders while the slip remains Pending.</div></div>
+              <div class="field full"><label>Location Submitted</label><input id="timeSlipLocation" placeholder="e.g. Jamaica" oninput="calculatePreview()" onchange="calculatePreview()"></div>
+              <div class="field full"><label>Overall status (fallback)</label><select id="timeSlipStatus" onchange="handleTimeSlipStatusChange()"><option value="Pending">Pending</option><option value="Paid">Paid</option><option value="Denied">Denied</option></select><div id="timeSlipStatusHint" class="time-slip-status-hint"></div></div>
+              <div class="field full"><label>Date Paid / Denied</label><input id="timeSlipResolved" type="date" onchange="calculatePreview()"></div>
+            </div>
             <div class="time-slip-wage-panel">
               <div class="subhead">Wage Examiners Follow-Up</div>
               <p class="time-slip-wage-lead">For submitted slips that are still Pending, Engineer Pay Log can remind you to call Wage Examiners before the 30-day window ends and keep a record of your follow-up.</p>
@@ -4070,6 +4100,8 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
               <div class="field full"><label>Reminder override for this slip (optional)</label><input id="timeSlipWageReminderDays" type="number" min="0" max="29" step="1" inputmode="numeric" placeholder="Leave blank to use app default" oninput="renderTimeSlipWageReminderHint()"><div id="timeSlipWageReminderHint" class="time-slip-status-hint"></div></div>
               <div id="timeSlipFollowUpContent"></div>
             </div>
+            </div></details>
+            <details id="rc8Photos" class="entry-fold rc8-slip-fold"><summary><span class="entry-fold-copy"><strong>Time Slip photos</strong><span class="entry-fold-sub" id="rc8PhotosSummary">Front and back</span></span><span class="entry-fold-arrow" aria-hidden="true"></span></summary><div class="entry-fold-body">
             <div class="time-slip-photo-panel">
               <div class="subhead">Time Slip Photos</div>
               <p class="time-slip-photo-lead">Keep a private photo of the completed slip with this shift. Photos are stored securely with your account and follow you across devices.</p>
@@ -4077,6 +4109,7 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
               <div id="timeSlipPhotoStatus" class="time-slip-photo-status"></div>
               <input id="timeSlipPhotoInput" type="file" accept="image/*" style="display:none" onchange="handleTimeSlipPhotoSelected(event)">
             </div>
+            </div></details>
             <p class="notice" style="margin-bottom:0;color:#685400">Claim estimates reuse existing pay calculations. Individual payment results remain separate from this shift's calculated gross.</p>
           </div>
         </div>
@@ -8219,7 +8252,7 @@ function refreshShiftEntrySections(reset=false){
   crew.classList.toggle('entry-has-values',!!(names.length||notes));extras.classList.toggle('entry-has-values',!!selected.length);
   if(reset){crew.open=!simple&&(trainee||!!names.length||notes);extras.open=!trainee&&!simple&&!!selected.length;}
 }
-function resetShiftEntrySections(){refreshShiftEntrySections(true)}
+function resetShiftEntrySections(){refreshShiftEntrySections(true);resetRC8SlipSections()}
 (function bindShiftEntrySections(){
   const form=document.getElementById('shiftForm');if(!form)return;
   for(const type of ['input','change','focusout'])form.addEventListener(type,()=>refreshShiftEntrySections());
@@ -8686,6 +8719,7 @@ function renderTimeSlipClaimOutcomePreview(){
   renderTimeSlipDeadlinePreview();
 }
 function validateTimeSlipClaimPayments(){
+  const claimFold=document.getElementById("rc8Claims");if(claimFold)claimFold.open=true;
   for(const row of currentTimeSlipClaimRows()){
     if(!row.key)continue;
     for(const k of ['claimed','paid']){
@@ -8715,6 +8749,22 @@ function timeSlipClaimBadgeHTML(s){
   const keys=Array.isArray(s?.timeSlipClaimTypes)?s.timeSlipClaimTypes:[];
   const results=normalizeClaimPayments(s?.timeSlipClaimPayments,keys);
   return keys.map(key=>{const meta=TIME_SLIP_CLAIM_TYPES.find(x=>x.key===key);if(!meta)return '';return `<span class="time-slip-code-badge" title="${escapeHTML(meta.title||meta.label)}">${escapeHTML(meta.card)}${results[key]?.status?` · ${escapeHTML(results[key].status)}${results[key].status==='Partially Denied'&&results[key].deniedTime?` (${escapeHTML(results[key].deniedTime)} denied)`:''}`:''}</span>`}).join('');
+}
+function resetRC8SlipSections(){
+  const $=id=>document.getElementById(id);if(!$('rc8Claims'))return;
+  $('rc8Claims').open=true;
+  $('rc8Submission').open=!!($('editId').value&&$('timeSlipFlag').checked&&($('timeSlipSubmitted').value||$('timeSlipConfirmedReceived').value||$('timeSlipResolved').value||$('timeSlipLocation').value||$('timeSlipWageReminderDays').value||$('timeSlipStatus').value!=='Pending'));
+  $('rc8Photos').open=false;
+}
+function refreshRC8SlipSummary(s,display){
+  const $=id=>document.getElementById(id);if(!$('rc8SlipState'))return;
+  $('rc8SlipState').textContent=display;
+  const count=s.timeSlipClaimTypes.length;
+  $('rc8ClaimsSummary').textContent=count?`${count} claim code${count===1?'':'s'} selected`:'Claim types, amounts and results';
+  $('rc8SubmissionSummary').textContent=$('timeSlipConfirmedReceived').value?'Confirmed received':s.timeSlipSubmitted?'Submitted · '+display:display;
+  const saved=shifts.find(x=>String(x.id)===String($('editId').value));
+  const photos=saved?timeSlipPhotoCount(saved):0;
+  $('rc8PhotosSummary').textContent=photos?`${photos} photo${photos===1?'':'s'} saved`:'Front and back';
 }
 function toggleTimeSlip(){
   const $=id=>document.getElementById(id);
@@ -8930,6 +8980,7 @@ function renderTimeSlipDeadlinePreview(){
   const checked=!!document.getElementById('timeSlipFlag')?.checked;
   const s={timeSlip:checked,date:document.getElementById('date')?.value||'',timeSlipSubmitted:document.getElementById('timeSlipSubmitted')?.value||'',timeSlipStatus:document.getElementById('timeSlipStatus')?.value||'Pending',timeSlipClaimTypes:collectTimeSlipClaimTypes(),timeSlipClaimPayments:collectTimeSlipClaimPayments()};
   const display=timeSlipDisplayStatus(s),info=timeSlipDeadlineInfoFor(s);
+  refreshRC8SlipSummary(s,display);
   if(hint)hint.textContent=timeSlipClaimSummary(s)?`Overall state: ${display} (calculated from claim results).`:(display==='Needs Submission'?'Current state: Needs Submission. Enter Date Submitted after you turn in the slip.':display==='Pending'?'Current state: Pending (submitted, awaiting Paid or Denied).':'');
   if(!checked||!info){box.style.display='none';box.className='time-slip-deadline-info field full';box.innerHTML='';return}
   const dueLabel=formatDateShort(info.due);
@@ -8984,6 +9035,7 @@ async function renderTimeSlipPhotoSection(){
   const checked=!!document.getElementById('timeSlipFlag')?.checked;
   if(!checked){box.innerHTML='';setTimeSlipPhotoStatus('');return}
   const s=currentTimeSlipPhotoShift();
+  const photoSummary=document.getElementById('rc8PhotosSummary'),photoCount=timeSlipPhotoCount(s);if(photoSummary)photoSummary.textContent=photoCount?`${photoCount} photo${photoCount===1?'':'s'} saved`:'Front and back';
   if(!s){
     box.innerHTML='<div class="readonly-info"><strong>Save this shift first</strong><div class="muted" style="margin-top:3px">After the shift is saved, reopen it to add front/back Time Slip photos.</div></div>';
     setTimeSlipPhotoStatus('');return;
@@ -12719,7 +12771,9 @@ function timeSlipCard(s){
   const wageInfo=timeSlipWageReminderInfoFor(s);const wageLine=wageInfo?`<span class="time-slip-wage-line ${wageInfo.level}">☎ ${escapeHTML(wageInfo.message)}</span>`:'';
   const claimBadges=timeSlipClaimBadgeHTML(s),detail=timeSlipClaimSummary(s);
   const breakdown=detail?`<div class="muted" style="font-size:10.5px;margin-top:4px">${detail.paid} paid · ${detail.denied} denied · ${detail.partiallyDenied} partially denied${detail.partial?` · ${detail.partial} legacy partial payment (review)`:''} · ${detail.unresolved} pending/unrecorded</div>`:'';
-  return `<div class="shift timeslip"><div class="shift-date">${dateLabel(s.date)}</div><div class="shift-main"><div class="shift-title">${escapeHTML(s.assignment||'Shift')} <span class="badge timeslip">${escapeHTML(status)}</span></div>${claimBadges?`<div class="time-slip-claim-badges">${claimBadges}</div>`:''}${breakdown}<div class="shift-sub">${firstLine}${secondBits.length?`<br>${secondBits.join(' • ')}`:''}${deadlineLine}${wageLine}</div></div><div><button class="btn small" onclick="editShift('${s.id}')">Edit</button></div></div>`;
+  const terminal=terminalForValue(s.location),stripe=terminal?.color||'#64748b';
+  const id=escapeHTML(String(s.id));
+  return `<article class="rc8-slip-card" style="--rc8-stripe:${escapeHTML(stripe)}"><div class="rc8-slip-card-top"><span>${escapeHTML(formatDateShort(s.date))}</span><button class="btn small rc8-slip-view" type="button" data-rc8-view="${id}">View ›</button></div><div class="rc8-slip-card-title"><strong>${escapeHTML(savedShiftJobLabel(s))}</strong><span class="badge timeslip">${escapeHTML(status)}</span></div>${s.location?`<div class="rc8-slip-location">${escapeHTML(canonicalLocation(s.location))}</div>`:''}${claimBadges?`<div class="time-slip-claim-badges">${claimBadges}</div>`:''}${breakdown}<div class="rc8-slip-meta">${firstLine}${secondBits.length?`<br>${secondBits.join(' • ')}`:''}${deadlineLine}${wageLine}</div><div class="rc8-slip-actions"><button class="btn small" type="button" data-rc8-edit="${id}">Edit</button></div></article>`;
 }
 function renderTimeSlipCenter(){
   const el=document.getElementById('timeSlipCenter');if(!el)return;
@@ -12730,7 +12784,8 @@ function renderTimeSlipCenter(){
   for(const g of ['Pending','Partially Resolved','Paid','Denied'])grouped[g].sort((a,b)=>(b.timeSlipSubmitted||b.timeSlipWritten||b.date||'').localeCompare(a.timeSlipSubmitted||a.timeSlipWritten||a.date||''));
   const counts=Object.fromEntries(groups.map(g=>[g,grouped[g].length]));
   let out=`<div class="rate-note" style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><strong>Wage Examiners Office</strong><br><span class="muted">${WAGE_EXAMINERS_PHONE_DISPLAY}</span></div><a class="btn primary small" href="tel:${WAGE_EXAMINERS_TEL}">☎ Call Wage Examiners</a></div><div class="timeslip-summary">${groups.map(g=>`<div class="statbox"><div class="num">${counts[g]}</div><div>${g}</div></div>`).join('')}</div>`;
-  for(const g of groups){const list=grouped[g];out+=`<div class="timeslip-group"><h3>${g}</h3>${list.length?list.map(timeSlipCard).join(''):'<div class="empty">No '+g.toLowerCase()+' time slips.</div>'}</div>`}
+  const previousOpen=Object.fromEntries([...el.querySelectorAll('details[data-rc8-group]')].filter(d=>d.querySelector('.rc8-slip-card')).map(d=>[d.dataset.rc8Group,d.open]));
+  for(const g of groups){const list=grouped[g],closed=g==='Paid'||g==='Denied';out+=`<details class="timeslip-group rc8-slip-group" data-rc8-group="${g}" ${(previousOpen[g]??(!closed&&list.length>0))?'open':''}><summary><strong>${g}</strong><span>${list.length} <span aria-hidden="true">⌄</span></span></summary><div class="rc8-slip-group-body">${list.length?list.map(timeSlipCard).join(''):'<div class="empty">No '+g.toLowerCase()+' time slips.</div>'}</div></details>`}
   if(cloudShiftSyncStorageWarning){
     out='<div class="rate-note" style="margin-bottom:10px"><strong>Device storage warning:</strong> Cloud changes are visible for this session but could not be fully saved on this device. Do not clear EPL data. Check Settings → Account Sync and retry when storage is available.</div>'+out;
   }
@@ -12739,6 +12794,8 @@ function renderTimeSlipCenter(){
     out=`<div class="rate-note" style="margin-bottom:10px"><strong>Time Slip needs sync review:</strong> Your cloud record has Date Submitted and Location Submitted for ${escapeHTML(example.assignment)} (${escapeHTML(example.date)}), but this device still shows Needs Submission.${extra?` ${extra} other slip(s) also need review.`:''} No records were overwritten. Open Settings → Account Sync to review the difference.</div>`+out;
   }
   el.innerHTML=out;
+  el.querySelectorAll('[data-rc8-view]').forEach(btn=>btn.addEventListener('click',()=>viewShiftReadOnly(btn.dataset.rc8View)));
+  el.querySelectorAll('[data-rc8-edit]').forEach(btn=>btn.addEventListener('click',()=>editShift(btn.dataset.rc8Edit)));
 }
 function getNextThursday(base=new Date()){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()),delta=(4-d.getDay()+7)%7;d.setDate(d.getDate()+delta);return d}
 function addDaysDate(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
