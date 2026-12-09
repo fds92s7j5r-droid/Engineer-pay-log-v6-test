@@ -2031,6 +2031,31 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
     #shiftReadOnlyCalendarEdit{min-height:44px}
     #shiftReadOnlyCalendarEdit[hidden]{display:none!important}
     @media(max-width:350px){:is(#historyView,#paychecksView) .dash-activity-main>strong,:is(#historyView,#paychecksView) .dash-activity-main .history-row-pay{font-size:16px}#paychecksView .paycheck-nav{gap:4px}#paychecksView .paycheck-nav strong{font-size:12px}}
+
+/* RC7: scoped Add/Edit Shift presentation. */
+#shiftForm .entry-fold{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:visible;margin:0;}
+#shiftForm .entry-fold[hidden]{display:none!important}
+#shiftForm .entry-fold summary{min-height:48px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--ink);border-radius:14px;}
+#shiftForm .entry-fold summary::-webkit-details-marker{display:none}
+#shiftForm .entry-fold summary:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+#shiftForm .entry-fold-copy{display:grid;gap:3px;min-width:0;font-size:14px;font-weight:750;line-height:1.2}
+#shiftForm .entry-fold-sub{color:var(--muted);font-size:11px;font-weight:600;overflow-wrap:anywhere}
+#shiftForm .entry-has-values .entry-fold-sub{color:var(--brand2);font-weight:800}
+#shiftForm .entry-fold-arrow{flex:0 0 auto;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px;margin-top:-4px}
+#shiftForm .entry-fold[open] .entry-fold-arrow{transform:rotate(225deg);margin-top:4px}
+#shiftForm .entry-fold[open]>summary{border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+#shiftForm .entry-fold-body{padding:12px;min-width:0}
+#shiftForm .entry-crew-body{display:grid;gap:12px}
+#shiftForm .entry-penalties>.entry-fold{margin-top:9px}
+#shiftForm .entry-meal-checks .check{margin-bottom:0}
+#shiftForm .shift-type-row{gap:7px}
+#shiftForm .shift-type-choice{flex-direction:row;justify-content:center;gap:7px;min-height:44px;padding:9px 5px;line-height:1.15;border-radius:10px;cursor:pointer}
+#shiftForm .shift-type-choice:nth-child(n+4){min-height:44px}
+#shiftForm .shift-type-choice input[type="checkbox"]{width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;margin:0!important}
+#shiftForm .shift-type-choice span{width:auto;min-width:0;flex:0 1 auto!important;overflow-wrap:anywhere}
+#shiftForm .shift-type-choice:has(input:checked){border-color:var(--brand2);box-shadow:inset 0 0 0 1px var(--brand2)}
+#shiftForm .entry-duty-field .readonly-info{padding:9px 12px}
+html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7ff}
 </style>
 </head>
 <body>
@@ -3801,7 +3826,7 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
         <div id="locationField" class="field full"><label>Location</label><div id="terminalSelectWrap" class="terminal-select-wrap"><span id="terminalFieldDot" class="terminal-field-dot" aria-hidden="true"></span><select id="locationSelect" onchange="terminalSelectionChanged()" class="terminal-select" data-terminal-select="true"></select></div><div id="otherLocationWrap" style="display:none;margin-top:8px"><input id="locationOther" placeholder="Enter terminal / location" oninput="syncLocationValue()"></div><input id="location" type="hidden"></div>
         <div class="field"><label>Start time</label><input id="start" type="time" required onchange="calculatePreview()"></div>
         <div class="field"><label>Actual release time</label><input id="end" type="time" required onchange="calculatePreview()"></div>
-        <div class="field full"><label>Total Time on Duty</label><div class="readonly-info"><strong id="timeOnDutyDisplay">—</strong><div class="muted" style="margin-top:2px">Calculated automatically from start and actual release time</div></div></div>
+        <div class="field full entry-duty-field"><label>Total Time on Duty</label><div class="readonly-info"><strong id="timeOnDutyDisplay">—</strong><div class="muted" style="margin-top:2px">Calculated automatically from start and actual release time</div></div></div>
         <div id="fatigueShiftField" class="field full" style="display:none">
           <div class="fatigue-review-card">
             <div class="fatigue-review-heading"><div><strong id="fatiguePublishedLabel">Published fatigue: —</strong><div class="muted" id="fatiguePublishedSource" style="font-size:11px;margin-top:3px"></div></div>
@@ -3898,61 +3923,6 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
           </div>
         </div>
         <input id="legacyExtras" type="hidden"><input id="legacyClaims" type="hidden">
-        <div id="notesField" class="field full"><label>Misc. notes</label><textarea id="notes" placeholder="Optional notes"></textarea></div>
-        <div id="traineeInstructorFields" class="field full trainee-only">
-          <div class="crew-grid"><div class="field full"><label>Engineer Name</label><input id="engineerName" placeholder="Instructing engineer"></div><div class="field full"><label>Engineer IBM</label><input id="engineerIBM" placeholder="IBM"></div></div>
-          <p class="notice" style="margin-bottom:0"><strong>Reminder:</strong> Trainees are still responsible for emailing their time sheet to their instructor each week. Engineer Pay Log is for your personal reference only and does not replace the required weekly time sheet.</p>
-        </div>
-        <div id="crewFields" class="field full">
-          <div class="crew-grid">
-            <div class="field full crew-name-wrap"><label>Conductor Name</label><input id="conductorName" placeholder="Optional" autocomplete="off" oninput="crewSmartSuggest('conductor')" onfocus="crewSmartSuggest('conductor')" onblur="crewSmartHideSoon('conductor')"><div id="conductorNameSuggestions" class="crew-name-suggestions"></div></div>
-            <div class="field full crew-name-wrap"><label>Brakeman Name</label><input id="brakemanName" placeholder="Optional" autocomplete="off" oninput="crewSmartSuggest('brakeman')" onfocus="crewSmartSuggest('brakeman')" onblur="crewSmartHideSoon('brakeman')"><div id="brakemanNameSuggestions" class="crew-name-suggestions"></div></div>
-          </div>
-          <div class="crew-smart-hint">Experimental smart entry: suggestions come only from crew names already saved in your own Engineer Pay Log shift history. Nothing is shared with other users.</div>
-          <div style="margin-top:8px;text-align:center">
-            <a href="https://quickteamslirr-nymta.msappproxy.net/quickteams/" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:800;color:var(--accent);text-decoration:none">↗ Look up crew in QuickTeams</a>
-            <div class="muted" style="font-size:11px;margin-top:3px">Login using your eHOS login info</div>
-          </div>
-        </div>
-        <div id="timeSlipField" class="field full">
-          <label class="check time-slip-check"><input id="timeSlipFlag" type="checkbox" onchange="toggleTimeSlip()"> Time Slip</label>
-          <div id="timeSlipWrap" class="time-slip-panel">
-            <div class="subhead">Time Slip Tracking</div>
-            <div class="time-slip-grid">
-              <div class="field full"><label>Date Written</label><input id="timeSlipWritten" type="date" onchange="renderTimeSlipDeadlinePreview();calculatePreview()"></div>
-              <div id="timeSlipDeadlineInfo" class="time-slip-deadline-info field full" style="display:none"></div>
-              <div class="field full"><label>Date Submitted</label><input id="timeSlipSubmitted" type="date" onchange="handleTimeSlipSubmittedChange()"></div>
-              <div class="field full"><label>Date Confirmed Received</label><input id="timeSlipConfirmedReceived" type="date" onchange="handleTimeSlipConfirmedReceivedChange()"><div class="time-slip-status-hint">Optional. Once Wage Examiners confirms the slip is on file, recording the date silences follow-up reminders while the slip remains Pending.</div></div>
-              <div class="field full"><label>Location Submitted</label><input id="timeSlipLocation" placeholder="e.g. Jamaica" oninput="calculatePreview()" onchange="calculatePreview()"></div>
-              <div class="field full"><label>Overall status (fallback)</label><select id="timeSlipStatus" onchange="handleTimeSlipStatusChange()"><option value="Pending">Pending</option><option value="Paid">Paid</option><option value="Denied">Denied</option></select><div id="timeSlipStatusHint" class="time-slip-status-hint"></div></div>
-              <div class="field full"><label>Date Paid / Denied</label><input id="timeSlipResolved" type="date" onchange="calculatePreview()"></div>
-            </div>
-            <div class="time-slip-claim-code-panel">
-              <div class="subhead">Claim Type / Code</div>
-              <p class="time-slip-claim-code-lead">EPL calculates supported claims. For a partial denial, enter the time denied from the letter.</p>
-              <p class="notice trainee-only" style="margin:6px 0">Trainee claims: track meals (03), unscheduled overtime (05) and night differential (13). Enter claimed time when no reliable estimate is available. Confirm your actual claim with payroll; tracking alone does not add pay to the shift.</p>
-              <div id="timeSlipClaimCodeRows" class="time-slip-claim-rows"></div>
-              <div id="timeSlipClaimOutcomePreview" class="time-slip-status-hint" aria-live="polite"></div>
-              <div class="time-slip-status-hint"><strong>GitHub preview:</strong> Shift saves stay on this testing device; shift cloud sync is disabled.</div>
-              <button id="timeSlipAddClaimCode" class="btn small time-slip-claim-add" type="button" onclick="addTimeSlipClaimCodeRow()">+ Add claim code</button>
-            </div>
-            <div class="time-slip-wage-panel">
-              <div class="subhead">Wage Examiners Follow-Up</div>
-              <p class="time-slip-wage-lead">For submitted slips that are still Pending, Engineer Pay Log can remind you to call Wage Examiners before the 30-day window ends and keep a record of your follow-up.</p>
-              <div class="time-slip-wage-actions"><a class="btn primary" href="tel:+17185587546">☎ Call Wage Examiners</a></div>
-              <div class="field full"><label>Reminder override for this slip (optional)</label><input id="timeSlipWageReminderDays" type="number" min="0" max="29" step="1" inputmode="numeric" placeholder="Leave blank to use app default" oninput="renderTimeSlipWageReminderHint()"><div id="timeSlipWageReminderHint" class="time-slip-status-hint"></div></div>
-              <div id="timeSlipFollowUpContent"></div>
-            </div>
-            <div class="time-slip-photo-panel">
-              <div class="subhead">Time Slip Photos</div>
-              <p class="time-slip-photo-lead">Keep a private photo of the completed slip with this shift. Photos are stored securely with your account and follow you across devices.</p>
-              <div id="timeSlipPhotoContent"></div>
-              <div id="timeSlipPhotoStatus" class="time-slip-photo-status"></div>
-              <input id="timeSlipPhotoInput" type="file" accept="image/*" style="display:none" onchange="handleTimeSlipPhotoSelected(event)">
-            </div>
-            <p class="notice" style="margin-bottom:0;color:#685400">Claim estimates reuse existing pay calculations. Individual payment results remain separate from this shift's calculated gross.</p>
-          </div>
-        </div>
         <div id="payFlagsField" class="field full"><label>Pay flags</label><div class="checks">
           <label class="check"><input id="holidayFlag" type="checkbox" onchange="holidayFlagChanged()"> Holiday</label>
           <div id="holidayPayEligibilityWrap" style="display:none;width:100%;margin:6px 0 2px 24px">
@@ -3962,9 +3932,13 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
           <label class="check"><input id="ssotFlag" type="checkbox" onchange="calculatePreview()"> Short Swing</label>
           <label class="check"><input id="rdFlag" type="checkbox" onchange="calculatePreview()"> Relief Day</label>
         </div></div>
-        <div id="penaltiesField" class="field full"><label>Pay Extras / Penalties</label><div class="checks">
+        <div id="penaltiesField" class="field full entry-penalties"><label>Meal claims</label><div class="checks entry-meal-checks">
           <label class="check"><input id="mpteFlag" type="checkbox" onchange="mealFlagChanged('penalty')"> Meal Period</label>
           <label class="check"><input id="freightMealFlag" type="checkbox" onchange="calculatePreview()"> Freight Meal</label>
+          </div>
+          <details id="entryPenaltyDetails" class="entry-fold">
+            <summary><span class="entry-fold-copy"><strong>Pay extras / penalties</strong><span id="entryPenaltySummary" class="entry-fold-sub">None selected</span></span><span class="entry-fold-arrow" aria-hidden="true"></span></summary>
+            <div class="entry-fold-body"><div class="checks">
           <label class="check"><input id="fuelClaimFlag" type="checkbox" onchange="calculatePreview()"> Fuel Claim</label>
           <label class="check"><input id="otCompletionFlag" type="checkbox" onchange="toggleOTCompletion();calculatePreview()"> Overtime Upon Completion</label>
           <div id="otCompletionFields" class="claim-detail" style="display:none">
@@ -4020,6 +3994,68 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
               <label class="check"><input id="miscPenaltyStraight" type="radio" name="miscPenaltyRate" value="straight" checked onchange="calculatePreview()"> Straight Time</label>
               <label class="check"><input id="miscPenaltyOvertime" type="radio" name="miscPenaltyRate" value="overtime" onchange="calculatePreview()"> Overtime</label>
             </div>
+          </div>
+            </div>
+          </details>
+        </div>
+        <details id="entryCrewDetails" class="entry-fold field full">
+          <summary><span class="entry-fold-copy"><strong>Crew &amp; notes</strong><span id="entryCrewSummary" class="entry-fold-sub">Optional</span></span><span class="entry-fold-arrow" aria-hidden="true"></span></summary>
+          <div class="entry-fold-body entry-crew-body">
+        <div id="notesField" class="field full"><label>Misc. notes</label><textarea id="notes" placeholder="Optional notes"></textarea></div>
+        <div id="traineeInstructorFields" class="field full trainee-only">
+          <div class="crew-grid"><div class="field full"><label>Engineer Name</label><input id="engineerName" placeholder="Instructing engineer"></div><div class="field full"><label>Engineer IBM</label><input id="engineerIBM" placeholder="IBM"></div></div>
+          <p class="notice" style="margin-bottom:0"><strong>Reminder:</strong> Trainees are still responsible for emailing their time sheet to their instructor each week. Engineer Pay Log is for your personal reference only and does not replace the required weekly time sheet.</p>
+        </div>
+        <div id="crewFields" class="field full">
+          <div class="crew-grid">
+            <div class="field full crew-name-wrap"><label>Conductor Name</label><input id="conductorName" placeholder="Optional" autocomplete="off" oninput="crewSmartSuggest('conductor')" onfocus="crewSmartSuggest('conductor')" onblur="crewSmartHideSoon('conductor')"><div id="conductorNameSuggestions" class="crew-name-suggestions"></div></div>
+            <div class="field full crew-name-wrap"><label>Brakeman Name</label><input id="brakemanName" placeholder="Optional" autocomplete="off" oninput="crewSmartSuggest('brakeman')" onfocus="crewSmartSuggest('brakeman')" onblur="crewSmartHideSoon('brakeman')"><div id="brakemanNameSuggestions" class="crew-name-suggestions"></div></div>
+          </div>
+          <div class="crew-smart-hint">Experimental smart entry: suggestions come only from crew names already saved in your own Engineer Pay Log shift history. Nothing is shared with other users.</div>
+          <div style="margin-top:8px;text-align:center">
+            <a href="https://quickteamslirr-nymta.msappproxy.net/quickteams/" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:800;color:var(--accent);text-decoration:none">↗ Look up crew in QuickTeams</a>
+            <div class="muted" style="font-size:11px;margin-top:3px">Login using your eHOS login info</div>
+          </div>
+        </div>
+          </div>
+        </details>
+        <div id="timeSlipField" class="field full">
+          <label class="check time-slip-check"><input id="timeSlipFlag" type="checkbox" onchange="toggleTimeSlip()"> Time Slip</label>
+          <div id="timeSlipWrap" class="time-slip-panel">
+            <div class="subhead">Time Slip Tracking</div>
+            <div class="time-slip-grid">
+              <div class="field full"><label>Date Written</label><input id="timeSlipWritten" type="date" onchange="renderTimeSlipDeadlinePreview();calculatePreview()"></div>
+              <div id="timeSlipDeadlineInfo" class="time-slip-deadline-info field full" style="display:none"></div>
+              <div class="field full"><label>Date Submitted</label><input id="timeSlipSubmitted" type="date" onchange="handleTimeSlipSubmittedChange()"></div>
+              <div class="field full"><label>Date Confirmed Received</label><input id="timeSlipConfirmedReceived" type="date" onchange="handleTimeSlipConfirmedReceivedChange()"><div class="time-slip-status-hint">Optional. Once Wage Examiners confirms the slip is on file, recording the date silences follow-up reminders while the slip remains Pending.</div></div>
+              <div class="field full"><label>Location Submitted</label><input id="timeSlipLocation" placeholder="e.g. Jamaica" oninput="calculatePreview()" onchange="calculatePreview()"></div>
+              <div class="field full"><label>Overall status (fallback)</label><select id="timeSlipStatus" onchange="handleTimeSlipStatusChange()"><option value="Pending">Pending</option><option value="Paid">Paid</option><option value="Denied">Denied</option></select><div id="timeSlipStatusHint" class="time-slip-status-hint"></div></div>
+              <div class="field full"><label>Date Paid / Denied</label><input id="timeSlipResolved" type="date" onchange="calculatePreview()"></div>
+            </div>
+            <div class="time-slip-claim-code-panel">
+              <div class="subhead">Claim Type / Code</div>
+              <p class="time-slip-claim-code-lead">EPL calculates supported claims. For a partial denial, enter the time denied from the letter.</p>
+              <p class="notice trainee-only" style="margin:6px 0">Trainee claims: track meals (03), unscheduled overtime (05) and night differential (13). Enter claimed time when no reliable estimate is available. Confirm your actual claim with payroll; tracking alone does not add pay to the shift.</p>
+              <div id="timeSlipClaimCodeRows" class="time-slip-claim-rows"></div>
+              <div id="timeSlipClaimOutcomePreview" class="time-slip-status-hint" aria-live="polite"></div>
+              <div class="time-slip-status-hint"><strong>GitHub preview:</strong> Shift saves stay on this testing device; shift cloud sync is disabled.</div>
+              <button id="timeSlipAddClaimCode" class="btn small time-slip-claim-add" type="button" onclick="addTimeSlipClaimCodeRow()">+ Add claim code</button>
+            </div>
+            <div class="time-slip-wage-panel">
+              <div class="subhead">Wage Examiners Follow-Up</div>
+              <p class="time-slip-wage-lead">For submitted slips that are still Pending, Engineer Pay Log can remind you to call Wage Examiners before the 30-day window ends and keep a record of your follow-up.</p>
+              <div class="time-slip-wage-actions"><a class="btn primary" href="tel:+17185587546">☎ Call Wage Examiners</a></div>
+              <div class="field full"><label>Reminder override for this slip (optional)</label><input id="timeSlipWageReminderDays" type="number" min="0" max="29" step="1" inputmode="numeric" placeholder="Leave blank to use app default" oninput="renderTimeSlipWageReminderHint()"><div id="timeSlipWageReminderHint" class="time-slip-status-hint"></div></div>
+              <div id="timeSlipFollowUpContent"></div>
+            </div>
+            <div class="time-slip-photo-panel">
+              <div class="subhead">Time Slip Photos</div>
+              <p class="time-slip-photo-lead">Keep a private photo of the completed slip with this shift. Photos are stored securely with your account and follow you across devices.</p>
+              <div id="timeSlipPhotoContent"></div>
+              <div id="timeSlipPhotoStatus" class="time-slip-photo-status"></div>
+              <input id="timeSlipPhotoInput" type="file" accept="image/*" style="display:none" onchange="handleTimeSlipPhotoSelected(event)">
+            </div>
+            <p class="notice" style="margin-bottom:0;color:#685400">Claim estimates reuse existing pay calculations. Individual payment results remain separate from this shift's calculated gross.</p>
           </div>
         </div>
       </div>
@@ -8143,6 +8179,39 @@ function chooseShiftType(box){
   document.getElementById('shiftType').value=box.checked?box.value:'';calculatePreview()
 }
 function setShiftTypeUI(value){document.getElementById('shiftType').value=value||'';document.querySelectorAll('input[name="shiftTypeChoice"]').forEach(b=>{b.checked=b.value===(value||'')});refreshFatigueOwnOption()}
+// RC7: presentation-only summaries and optional entry sections.
+function refreshShiftEntrySections(reset=false){
+  const $=id=>document.getElementById(id),crew=$('entryCrewDetails'),extras=$('entryPenaltyDetails');
+  if(!crew||!extras)return;
+  const trainee=$('shiftRuleMode').value==='trainee',simple=(trainee&&$('classFlag').checked)||$('specialShift').value==='Holiday - Not Worked';
+  crew.hidden=simple;extras.hidden=trainee||simple;
+  const names=(trainee?['engineerName','engineerIBM']:['conductorName','brakemanName']).filter(id=>String($(id)?.value||'').trim());
+  const notes=!!String($('notes')?.value||'').trim();
+  const crewParts=[];
+  if(trainee){if(names.length)crewParts.push('Instructor details entered')}
+  else if(names.length)crewParts.push(`${names.length} crew member${names.length===1?'':'s'} entered`);
+  if(notes)crewParts.push('Notes added');
+  $('entryCrewSummary').textContent=crewParts.join(' · ')||'Optional';
+  const selected=[...extras.querySelectorAll('input[type="checkbox"]')].filter(x=>x.checked&&!x.closest('.hidden-by-mode'));
+  $('entryPenaltySummary').textContent=selected.length?`${selected.length} selected`:'None selected';
+  crew.classList.toggle('entry-has-values',!!(names.length||notes));extras.classList.toggle('entry-has-values',!!selected.length);
+  if(reset){crew.open=!simple&&(trainee||!!names.length||notes);extras.open=!trainee&&!simple&&!!selected.length;}
+}
+function resetShiftEntrySections(){refreshShiftEntrySections(true)}
+(function bindShiftEntrySections(){
+  const form=document.getElementById('shiftForm');if(!form)return;
+  for(const type of ['input','change','focusout'])form.addEventListener(type,()=>refreshShiftEntrySections());
+  form.addEventListener('invalid',e=>{const fold=e.target.closest('.entry-fold');if(fold&&!fold.hidden)fold.open=true},true);
+  // Keep the existing manual claim validation targets visible when Save is attempted.
+  form.addEventListener('submit',()=>{
+    const $=id=>document.getElementById(id),extras=$('entryPenaltyDetails');
+    if(extras.hidden)return;
+    const incompleteMisc=$('miscPenaltyFlag').checked&&(!String($('miscPenaltyDescription').value).trim()||!(Number($('miscPenaltyHours').value)*60+Number($('miscPenaltyMinutes').value)>0));
+    const incompleteClasses=$('yardMoveFlag').checked&&!$('twoClassesPullTime').value;
+    if(incompleteMisc||incompleteClasses)extras.open=true;
+  },true);
+})();
+
 function formData(){
   const $=id=>document.getElementById(id);
   const a2h=Math.max(0,Number($('a2Hours').value)||0),a2m=Math.min(59,Math.max(0,Number($('a2Minutes').value)||0));
@@ -8247,6 +8316,7 @@ function calculatePreview(){
   if(!s.traineeMode&&!s.specialShift&&isContractHoliday(s.date))holidayBox.checked=true;
   updateTimeOnDuty();updateUnscheduledOTPreview();
   updateHolidayPayEligibilityUI();
+  refreshShiftEntrySections();
   const c=calculate({...s,holiday:holidayBox.checked,holidayPayEligible:$('holidayPayEligibleFlag')?.checked!==false});
   if(!c||c.rateMissing){
     resetCalcRows();$('pTotal').textContent='$0.00';
@@ -8381,7 +8451,7 @@ function applyEntryMode(){
   document.querySelectorAll('#penaltiesField .check').forEach(l=>{const inp=l.querySelector('input');l.classList.toggle('hidden-by-mode',trainee&&inp&&!allowed.has(inp.id))});
   const dailyRow=document.getElementById('pDailyCert')?.closest('.calc-row');if(dailyRow)dailyRow.classList.toggle('hidden-by-mode',trainee);
   if(trainee){['holidayFlag','holidayPayEligibleFlag','ssotFlag','rdFlag','fuelClaimFlag','otCompletionFlag','poneFlag','noCoFlag','certFlag','commingleFlag','yardMoveFlag','sheridanFlag','terminalFlag','runaroundFlag','a2Flag','miscPenaltyFlag'].forEach(id=>{const e=document.getElementById(id);if(e)e.checked=false})}
-  updateHolidayPayEligibilityUI();toggleSpecialShift();toggleMiscPenalty();updateTimeOnDuty();
+  updateHolidayPayEligibilityUI();toggleSpecialShift();toggleMiscPenalty();updateTimeOnDuty();refreshShiftEntrySections();
 }
 function toggleClassDay(){applyEntryMode()}
 const YARD_FREIGHT_PREFIXES=['YER','YPR','YPD','YFD','HMP','CER','YE','CE','RF'];
@@ -8703,7 +8773,7 @@ function newShift(){if(!billingRequireWriteAccess())return;
   $('miscPenaltyFlag').checked=false;$('miscPenaltyDescription').value='';$('miscPenaltyHours').value=0;$('miscPenaltyMinutes').value=0;$('miscPenaltyStraight').checked=true;
   applyEntryMode();toggleSpecialShift();updateHolidayPayEligibilityUI();toggleOTCompletion();toggleUnscheduledOT();toggleTimeSlip();toggleTrainee();toggleYardCert();toggleTwoClasses();toggleRunaround();toggleA2();toggleMiscPenalty();
   const communityPanel=$('shiftCommunityPanel');if(communityPanel){communityPanel.classList.remove('show');communityPanel.innerHTML=''}
-  renderMyJobUI();$('shiftModal').classList.add('open');calculatePreview();
+  renderMyJobUI();resetShiftEntrySections();$('shiftModal').classList.add('open');calculatePreview();
 }
 function editShift(id){if(!billingRequireWriteAccess())return;
   const $=id=>document.getElementById(id);
@@ -8723,7 +8793,7 @@ function editShift(id){if(!billingRequireWriteAccess())return;
   $('a2Flag').checked=!!s.a2;const mins=Math.max(0,Number(s.a2Minutes)||0);$('a2Hours').value=Math.floor(mins/60);$('a2Minutes').value=mins%60;
   $('miscPenaltyFlag').checked=!!s.miscPenalty;$('miscPenaltyDescription').value=s.miscPenaltyDescription||'';const miscMins=Math.max(0,Number(s.miscPenaltyMinutes)||0);$('miscPenaltyHours').value=Math.floor(miscMins/60);$('miscPenaltyMinutes').value=miscMins%60;$('miscPenaltyOvertime').checked=s.miscPenaltyRate==='overtime';$('miscPenaltyStraight').checked=s.miscPenaltyRate!=='overtime';
   applyEntryMode();toggleSpecialShift();updateHolidayPayEligibilityUI();handleSecretUnpaidSick();if(isVacationSpecial(s.specialShift))updateVacationUI(s.vacationGross||getVacationGrossForYear(Number(s.date.slice(0,4))));toggleOTCompletion();toggleUnscheduledOT();toggleTimeSlip();toggleTrainee();toggleYardCert();toggleTwoClasses();toggleRunaround();toggleA2();toggleMiscPenalty();
-  $('formTitle').textContent='Edit shift';$('deleteBtn').style.display='block';$('duplicateBtn').style.display='inline-flex';$('favoriteBtn').style.display='inline-flex';$('shiftModal').classList.add('open');calculatePreview();void renderShiftCommunityPanel(s);
+  $('formTitle').textContent='Edit shift';$('deleteBtn').style.display='block';$('duplicateBtn').style.display='inline-flex';$('favoriteBtn').style.display='inline-flex';resetShiftEntrySections();$('shiftModal').classList.add('open');calculatePreview();void renderShiftCommunityPanel(s);
 }
 function duplicateShift(id){if(!billingRequireWriteAccess())return;
   const $=id=>document.getElementById(id);
@@ -8748,7 +8818,7 @@ function duplicateShift(id){if(!billingRequireWriteAccess())return;
   $('vacationGrossInput').value='';$('vacationGrossInput').dataset.vacationYear='';$('vacationReliefPair').value=s.specialShift==='Vacation Week'?(s.vacationReliefPair||vacationReliefPairFromMyJob()):'';
 
   applyEntryMode();toggleSpecialShift();updateHolidayPayEligibilityUI();handleSecretUnpaidSick();toggleOTCompletion();toggleUnscheduledOT();toggleTimeSlip();toggleTrainee();toggleYardCert();toggleTwoClasses();toggleRunaround();toggleA2();toggleMiscPenalty();
-  $('shiftModal').classList.add('open');calculatePreview();
+  resetShiftEntrySections();$('shiftModal').classList.add('open');calculatePreview();
 }
 function duplicateCurrentShift(){
   const id=document.getElementById('editId').value;
