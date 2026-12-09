@@ -2023,6 +2023,10 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
     #historyView .calendar-day.today{box-shadow:inset 0 0 0 2px var(--brand2);background:#edf5fd}
     #historyView .calendar-head{letter-spacing:.04em}
     #historyView .calendar-event{border-radius:5px}
+    #historyView .calendar-event.vacation{white-space:normal;overflow-wrap:anywhere;min-height:0;display:block;line-height:1.2}
+    .shift-readonly-header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+    #shiftReadOnlyCalendarEdit{min-height:44px}
+    #shiftReadOnlyCalendarEdit[hidden]{display:none!important}
     @media(max-width:350px){:is(#historyView,#paychecksView) .dash-activity-main>strong,:is(#historyView,#paychecksView) .dash-activity-main .history-row-pay{font-size:16px}#paychecksView .paycheck-nav{gap:4px}#paychecksView .paycheck-nav strong{font-size:12px}}
 </style>
 </head>
@@ -2727,7 +2731,7 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
 
   <section id="historyView" class="view">
     <div class="card history-card-shell">
-      <div class="section-title"><h2>Shift history</h2><button class="btn primary small" onclick="newShift()">+ Add shift</button></div>
+      <div class="section-title"><h2>Shift history</h2></div>
       <div class="history-view-toggle" role="tablist" aria-label="History view">
         <button id="historyListTab" class="active" type="button" onclick="setHistoryView('list')">List</button>
         <button id="historyCalendarTab" type="button" onclick="setHistoryView('calendar')">Calendar</button>
@@ -3768,7 +3772,10 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
   <div class="modal-card shift-readonly-card">
     <div class="modal-head shift-readonly-head">
       <h2 id="shiftReadOnlyTitle">Shift details</h2>
-      <button class="btn small shift-readonly-close" type="button" aria-label="Close shift details" onclick="closeReadOnlyShift()">×</button>
+      <div class="shift-readonly-header-actions">
+        <button id="shiftReadOnlyCalendarEdit" class="btn small" type="button" hidden onclick="editCalendarReadOnlyShift()">Edit</button>
+        <button class="btn small shift-readonly-close" type="button" aria-label="Close shift details" onclick="closeReadOnlyShift()">×</button>
+      </div>
     </div>
     <div class="modal-body" id="shiftReadOnlyBody"></div>
     <div class="modal-foot"><button class="btn primary" type="button" onclick="closeReadOnlyShift()">Done</button></div>
@@ -4251,6 +4258,7 @@ function calendarEventLabel(s){
   if(isSecretUnpaidSickShift(s))return 'Unpaid Sick';
   if(s.specialShift==='Two Year Book')return '2 Yr Book';
   if(s.specialShift==='Single Vacation Day')return 'Vac Day';
+  if(s.specialShift==='Vacation Week')return 'Vacation';
   if(s.specialShift)return s.specialShift;
   return s.assignment||'Shift';
 }
@@ -4274,20 +4282,21 @@ function renderHistoryCalendar(){
   const first=new Date(y,m,1),gridStart=new Date(y,m,1-first.getDay());
   const heads=['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>`<div class="calendar-head">${x}</div>`).join('');
   let cells='';
-  for(let i=0;i<42;i++){
+  const dayCount=new Date(y,m+1,0).getDate(),cellCount=Math.ceil((first.getDay()+dayCount)/7)*7;
+  for(let i=0;i<cellCount;i++){
     const d=new Date(gridStart);d.setDate(gridStart.getDate()+i);
     const ds=isoLocal(d),outside=d.getMonth()!==m,entries=calendarEntriesForDate(ds);
-    const shown=entries.slice(0,3).map(s=>{
+    const shown=entries.map(s=>{
       const terminal=terminalForValue(s.location),color=(s.specialShift||isSecretUnpaidSickShift(s))?specialCalendarColor(s):(terminal?terminal.color:'#4D5357');
       const specialLike=!!s.specialShift||isSecretUnpaidSickShift(s),cls=(s.specialShift==='Vacation Week'?' vacation':(isSecretUnpaidSickShift(s)?' unpaid':''))+(specialLike?' special-event':'');
       const fatigue=fatigueBadgesVisible()?go203FatigueForShift(s):null;
       const fatigueText=fatigue?` · Type ${fatigue.type}${fatigue.manual?' (Manual)':''}`:'';
-      return `<button class="calendar-event${cls}" type="button" style="background:${color}" onclick="editShift('${s.id}')" title="${escapeHTML(calendarEventLabel(s)+fatigueText)}">${escapeHTML(calendarEventLabel(s))}${fatigue?`<span class="calendar-fatigue-type" aria-label="Fatigue Type ${fatigue.type}${fatigue.manual?', manually recorded':''}">T${fatigue.type}${fatigue.manual?'*':''}</span>`:''}</button>`;
+      return `<button class="calendar-event${cls}" type="button" style="background:${color}" data-shift-id="${escapeHTML(String(s.id))}" onclick="viewShiftReadOnly(this.dataset.shiftId,'calendar')" title="${escapeHTML((s.specialShift==='Vacation Week'?'Vacation Week':calendarEventLabel(s))+fatigueText)}">${escapeHTML(calendarEventLabel(s))}${fatigue?`<span class="calendar-fatigue-type" aria-label="Fatigue Type ${fatigue.type}${fatigue.manual?', manually recorded':''}">T${fatigue.type}${fatigue.manual?'*':''}</span>`:''}</button>`;
     }).join('');
     const canAdd=!outside&&entries.length===0;
-    const addAttrs=canAdd?` onclick="addShiftForCalendarDate('${ds}')" role="button" tabindex="0"`:'';
+    const addAttrs=canAdd?` onclick="addShiftForCalendarDate('${ds}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addShiftForCalendarDate('${ds}')}" role="button" tabindex="0" aria-label="Add shift for ${ds}"`:'';
     const today=ds===isoLocal(new Date());
-    cells+=`<div class="calendar-day${outside?' outside':''}${canAdd?' clickable-empty':''}${today?' today':''}"${addAttrs}><div class="calendar-date">${d.getDate()}</div>${shown}${entries.length>3?`<div class="calendar-more">+${entries.length-3} more</div>`:''}</div>`;
+    cells+=`<div class="calendar-day${outside?' outside':''}${canAdd?' clickable-empty':''}${today?' today':''}"${addAttrs}><div class="calendar-date">${d.getDate()}</div>${shown}</div>`;
   }
   host.innerHTML=`<div class="calendar-grid">${heads}${cells}</div>`;
 }
@@ -13280,7 +13289,7 @@ function savedShiftJobLabel(s){
   try{const resolved=jobCompareResolveForDay(key,s.date);if(resolved?.hit&&resolved.state!=='missing'&&resolved.state!=='abolished')return `Job ${raw}`}catch(err){}
   return raw;
 }
-function viewShiftReadOnly(id){
+function viewShiftReadOnly(id,source){
   const s=shifts.find(item=>String(item.id)===String(id));
   const modal=document.getElementById('shiftReadOnlyModal'),body=document.getElementById('shiftReadOnlyBody');
   if(!s||!modal||!body)return;
@@ -13296,10 +13305,18 @@ function viewShiftReadOnly(id){
   ${hasPay?`<section class="shift-readonly-section"><h3>Pay breakdown</h3><div class="shift-readonly-pay">${shiftViewPayRows(c)}<div class="shift-readonly-pay-row total"><span>Total</span><strong>${money(c.total)}</strong></div></div></section>`:''}
   ${flags?`<section class="shift-readonly-section"><h3>Recorded pay flags</h3><div class="shift-readonly-chips">${flags}</div></section>`:''}
   ${shiftViewTimeSlipHTML(s)}${savedNotes}${shiftViewReferenceHTML(s)}`;
+  const edit=document.getElementById('shiftReadOnlyCalendarEdit');
+  if(edit){edit.hidden=source!=='calendar';if(source==='calendar')edit.dataset.shiftId=String(s.id);else delete edit.dataset.shiftId;}
   modal.classList.add('open');
   modal.querySelector('.modal-body')?.scrollTo(0,0);
 }
-function closeReadOnlyShift(){const modal=document.getElementById('shiftReadOnlyModal');modal?.classList.remove('open');const body=document.getElementById('shiftReadOnlyBody');if(body)body.innerHTML=''}
+function editCalendarReadOnlyShift(){
+  const edit=document.getElementById('shiftReadOnlyCalendarEdit'),modal=document.getElementById('shiftReadOnlyModal');
+  if(!modal?.classList.contains('open')||!edit||edit.hidden)return;
+  const s=shifts.find(item=>String(item.id)===edit.dataset.shiftId);if(!s)return;
+  closeReadOnlyShift();editShift(s.id);
+}
+function closeReadOnlyShift(){const modal=document.getElementById('shiftReadOnlyModal');modal?.classList.remove('open');const edit=document.getElementById('shiftReadOnlyCalendarEdit');if(edit){edit.hidden=true;delete edit.dataset.shiftId;}const body=document.getElementById('shiftReadOnlyBody');if(body)body.innerHTML=''}
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('shiftReadOnlyModal')?.classList.contains('open')){event.preventDefault();closeReadOnlyShift()}});
 
 function shiftHTML(s,options={}){
