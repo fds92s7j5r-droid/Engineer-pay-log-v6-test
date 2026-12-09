@@ -2056,6 +2056,28 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
 #shiftForm .shift-type-choice:has(input:checked){border-color:var(--brand2);box-shadow:inset 0 0 0 1px var(--brand2)}
 #shiftForm .entry-duty-field .readonly-info{padding:9px 12px}
 html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7ff}
+
+/* RC7B: compact entry fields; preserve native time controls and existing handlers. */
+#shiftForm .form-grid>.entry-primary-time{grid-column:span 6;min-width:0}
+#shiftForm .entry-primary-time .shift-time-label-row{flex-wrap:nowrap;gap:3px;min-height:36px;margin-bottom:4px}
+#shiftForm .entry-primary-time .shift-time-label-row label{font-size:12px;line-height:1.2;flex:1 1 auto}
+#shiftForm .entry-primary-time .shift-time-type-button{font-size:11px;min-height:36px;min-width:44px;padding:5px 6px;flex:0 0 auto}
+#shiftForm .entry-primary-time input[type="time"]{font-size:16px;min-height:48px;padding:10px 8px}
+@supports (-webkit-touch-callout:none){#shiftForm .entry-primary-time input[type="time"]{width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;inline-size:calc(100% - 16px)!important;max-inline-size:calc(100% - 16px)!important}}
+@media(max-width:350px){#shiftForm .form-grid>.entry-primary-time{grid-column:span 12}}
+#shiftForm .entry-duty-field .readonly-info{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;min-height:40px}
+#shiftForm .entry-duty-label{font-size:12px;font-weight:750;color:var(--muted)}
+#shiftForm .entry-duty-field strong{white-space:nowrap;font-size:14px}
+#shiftForm #shiftCommunityPanel{padding:8px 10px;margin-top:0}
+#shiftForm .shift-community-head.entry-community-compact{align-items:center;gap:6px}
+#shiftForm .entry-community-compact>div{min-width:0;flex:1}
+#shiftForm .entry-community-compact .shift-community-revision{line-height:1.35;overflow-wrap:anywhere}
+#shiftForm .entry-community-compact>.btn{flex:0 0 auto;white-space:nowrap;min-height:36px;padding:6px 9px}
+#shiftForm :is(#payFlagsField,#penaltiesField,#unscheduledOTField) label.check{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 9px;margin:0;line-height:1.2;cursor:pointer;max-width:100%;box-sizing:border-box}
+#shiftForm :is(#payFlagsField,#penaltiesField,#unscheduledOTField) label.check>input[type="checkbox"]{width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;flex:0 0 18px;margin:0!important;padding:0!important}
+#shiftForm :is(#payFlagsField,#penaltiesField,#unscheduledOTField) label.check:has(>input:checked){border-color:var(--brand2);box-shadow:inset 0 0 0 1px var(--brand2)}
+#shiftForm :is(#payFlagsField,#penaltiesField) .checks{gap:6px}
+#shiftForm #crewBookViewShiftBtn{margin-left:5px!important}
 </style>
 </head>
 <body>
@@ -3824,9 +3846,9 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
         </div>
         <div id="assignmentField" class="field full"><label>Assignment</label><input id="assignment" placeholder="e.g. 194" oninput="handleSecretUnpaidSick();prefillUnscheduledOTCrewBookRelease();calculatePreview();communityRefreshShiftPanelFromForm()"></div>
         <div id="locationField" class="field full"><label>Location</label><div id="terminalSelectWrap" class="terminal-select-wrap"><span id="terminalFieldDot" class="terminal-field-dot" aria-hidden="true"></span><select id="locationSelect" onchange="terminalSelectionChanged()" class="terminal-select" data-terminal-select="true"></select></div><div id="otherLocationWrap" style="display:none;margin-top:8px"><input id="locationOther" placeholder="Enter terminal / location" oninput="syncLocationValue()"></div><input id="location" type="hidden"></div>
-        <div class="field"><label>Start time</label><input id="start" type="time" required onchange="calculatePreview()"></div>
-        <div class="field"><label>Actual release time</label><input id="end" type="time" required onchange="calculatePreview()"></div>
-        <div class="field full entry-duty-field"><label>Total Time on Duty</label><div class="readonly-info"><strong id="timeOnDutyDisplay">—</strong><div class="muted" style="margin-top:2px">Calculated automatically from start and actual release time</div></div></div>
+        <div class="field entry-primary-time"><label>Start time</label><input id="start" type="time" required onchange="calculatePreview()"></div>
+        <div class="field entry-primary-time"><label>Actual release</label><input id="end" type="time" required onchange="calculatePreview()"></div>
+        <div class="field full entry-duty-field"><div class="readonly-info"><span class="entry-duty-label">Total Time on Duty</span><strong id="timeOnDutyDisplay" aria-live="polite">—</strong></div></div>
         <div id="fatigueShiftField" class="field full" style="display:none">
           <div class="fatigue-review-card">
             <div class="fatigue-review-heading"><div><strong id="fatiguePublishedLabel">Published fatigue: —</strong><div class="muted" id="fatiguePublishedSource" style="font-size:11px;margin-top:3px"></div></div>
@@ -7784,7 +7806,7 @@ async function renderShiftCommunityPanel(shiftLike){
   if(reason==='signin'){host.innerHTML=`<div class="shift-community-head"><div><div class="shift-community-title">Community Notes — Job ${escapeHTML(ctx.jobKey)}</div><span class="shift-community-revision">${escapeHTML(ctx.revision.label)} • ${escapeHTML(ctx.date)}</span></div></div><div class="shift-community-empty">Sign in to view and contribute Community Notes for this shift.</div>`;return}
   if(reason){host.innerHTML=`<div class="shift-community-head"><div><div class="shift-community-title">Community Notes — Job ${escapeHTML(ctx.jobKey)}</div><span class="shift-community-revision">${escapeHTML(ctx.revision.label)} • ${escapeHTML(ctx.date)}</span></div></div><div class="shift-community-empty">Community Notes could not be loaded right now.</div>`;return}
   const preview=current.slice(0,3);
-  host.innerHTML=`<div class="shift-community-head"><div><div class="shift-community-title">Community Notes — Job ${escapeHTML(ctx.jobKey)}</div><span class="shift-community-revision">${escapeHTML(ctx.revision.label)} • ${escapeHTML(ctx.date)}</span></div><button class="btn small" type="button" onclick="communityToggleShiftComposer()">+ Add Note</button></div>${preview.length?`<div class="shift-community-list">${preview.map(communityCompactNoteHTML).join('')}</div>`:'<div class="shift-community-empty">No Community Notes for this Crew Book revision yet.</div>'}${current.length>preview.length?`<div class="shift-community-empty">+ ${current.length-preview.length} more note${current.length-preview.length===1?'':'s'}</div>`:''}${communityShiftComposerHTML(ctx)}${current.length>preview.length?`<div class="shift-community-actions"><button class="btn small" type="button" onclick="communityOpenLookupForValues('${escapeHTML(ctx.jobKey)}','${escapeHTML(ctx.date)}')">View All Notes</button></div>`:''}`;
+  host.innerHTML=`<div class="shift-community-head${preview.length?'':' entry-community-compact'}"><div><div class="shift-community-title">Community Notes — Job ${escapeHTML(ctx.jobKey)}</div><span class="shift-community-revision">${preview.length?'':'No notes · '}${escapeHTML(ctx.revision.label)} • ${escapeHTML(ctx.date)}</span></div><button class="btn small" type="button" onclick="communityToggleShiftComposer()">+ Add Note</button></div>${preview.length?`<div class="shift-community-list">${preview.map(communityCompactNoteHTML).join('')}</div>`:''}${current.length>preview.length?`<div class="shift-community-empty">+ ${current.length-preview.length} more note${current.length-preview.length===1?'':'s'}</div>`:''}${communityShiftComposerHTML(ctx)}${current.length>preview.length?`<div class="shift-community-actions"><button class="btn small" type="button" onclick="communityOpenLookupForValues('${escapeHTML(ctx.jobKey)}','${escapeHTML(ctx.date)}')">View All Notes</button></div>`:''}`;
 }
 let communityShiftPanelRefreshTimer=null;
 function communityRefreshShiftPanelFromForm(){
@@ -8124,7 +8146,7 @@ function ensureMealPeriodUI(){
     const btn=document.createElement('button');btn.id='crewBookFillShiftBtn';btn.type='button';btn.className='btn small';btn.style.cssText='display:none;margin-top:8px';btn.textContent='Fill from Crew Book';btn.onclick=fillShiftFromCrewBook;assignmentField.appendChild(btn);
   }
   if(assignmentField&&!document.getElementById('crewBookViewShiftBtn')){
-    const btn=document.createElement('button');btn.id='crewBookViewShiftBtn';btn.type='button';btn.className='btn small';btn.style.cssText='display:none;margin-top:8px;margin-left:8px';btn.textContent='View Crew Book Assignment';btn.onclick=function(){openJobCompareOfficialViewer(this)};assignmentField.appendChild(btn);
+    const btn=document.createElement('button');btn.id='crewBookViewShiftBtn';btn.type='button';btn.className='btn small';btn.style.cssText='display:none;margin-top:8px;margin-left:8px';btn.textContent='View Crew Book';btn.onclick=function(){openJobCompareOfficialViewer(this)};assignmentField.appendChild(btn);
   }
   for(const day of MY_JOB_RELIEF_DAYS){
     const cap=day.charAt(0).toUpperCase()+day.slice(1);
