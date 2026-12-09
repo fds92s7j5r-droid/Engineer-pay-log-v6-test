@@ -1311,6 +1311,9 @@ html[data-theme="dark"] .nav #nav-add{background:#315f91!important;color:#fff!im
     .account-login-footnote{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:10px;line-height:1.45;color:var(--muted);text-align:center}
     .account-check-icon{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;margin:2px auto 14px;background:var(--soft);font-size:25px;font-weight:900}
     .account-check-email{text-align:center;font-weight:800;word-break:break-word;margin:10px 0;color:var(--text)}
+    .account-ibm-help,.account-ibm-error{display:block;font-size:12px;line-height:1.4;margin-top:5px;color:var(--muted)}
+    .account-ibm-error{font-weight:700;color:#b63e30}
+    [data-theme="dark"] .account-ibm-error{color:#ffb1a6}
     .account-profile-value{font-size:12px;font-weight:700;word-break:break-word;text-align:right}
     .account-sync-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;background:var(--soft)}
     .account-sync-dot{width:8px;height:8px;border-radius:50%;background:#5d8c68}.account-sync-pill.needs-review .account-sync-dot{background:#c6861c}.account-sync-pill.issue .account-sync-dot{background:#b74444}.account-sync-pill.syncing .account-sync-dot{background:#557aa5}
@@ -2168,7 +2171,7 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
           Creating an account will not erase or replace the shifts already stored on this device. After you create your account and sign in, your existing data will automatically sync to your account so you can access it across devices.
         </div>
         <div class="field full"><label>Full Name</label><input id="signupFullName" type="text" autocomplete="name" placeholder="First and last name" maxlength="100"></div>
-        <div class="field full" style="margin-top:10px"><label>IBM / Employee Number</label><input id="signupIBM" type="text" inputmode="numeric" autocomplete="off" placeholder="Employee number" maxlength="12"></div>
+        <div class="field full" style="margin-top:10px"><label for="signupIBM">LIRR IBM Number (5 digits)</label><input id="signupIBM" type="text" inputmode="numeric" autocomplete="off" placeholder="5-digit IBM number" pattern="[0-9]{5}" required aria-describedby="signupIBMHelp signupIBMError" oninput="accountValidateIBMField(this.id,false)"><small id="signupIBMHelp" class="account-ibm-help">Enter your 5-digit LIRR IBM number, not your 7-digit MTA BSC ID. Required for seniority and bid tools.</small><small id="signupIBMError" class="account-ibm-error" role="status" aria-live="polite" style="display:none"></small></div>
         <div class="field full" style="margin-top:10px"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
         <div class="field full" style="margin-top:10px"><label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Create a password"></div>
         <div class="field full" style="margin-top:10px"><label>Confirm Password</label><input id="signupConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password"></div>
@@ -2886,7 +2889,7 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
             <span id="accountNameDisplay" class="account-profile-value">Checking…</span>
           </div>
           <div class="settings-row">
-            <div><strong>IBM</strong></div>
+            <div><strong>IBM</strong><small id="accountIBMCorrectionNotice" style="display:none">Check your IBM: use your 5-digit LIRR number, not your BSC ID. Edit Profile to correct it.</small></div>
             <span id="accountIBMDisplay" class="account-profile-value">Checking…</span>
           </div>
           <div class="settings-row">
@@ -2900,7 +2903,7 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
         </div>
         <div id="accountProfileEditor" class="account-profile-editor">
           <div class="field full"><label>Full Name</label><input id="accountProfileName" type="text" autocomplete="name" maxlength="100"></div>
-          <div class="field full" style="margin-top:10px"><label>IBM / Employee Number</label><input id="accountProfileIBM" type="text" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+          <div class="field full" style="margin-top:10px"><label for="accountProfileIBM">LIRR IBM Number (5 digits)</label><input id="accountProfileIBM" type="text" inputmode="numeric" autocomplete="off" placeholder="5-digit IBM number" pattern="[0-9]{5}" required aria-describedby="accountProfileIBMHelp accountProfileIBMError" oninput="accountValidateIBMField(this.id,false)"><small id="accountProfileIBMHelp" class="account-ibm-help">Enter your 5-digit LIRR IBM number, not your 7-digit MTA BSC ID. Required for seniority and bid tools.</small><small id="accountProfileIBMError" class="account-ibm-error" role="status" aria-live="polite" style="display:none"></small></div>
           <div class="settings-action-row" style="margin-top:10px">
             <button class="btn primary small" type="button" onclick="accountSaveProfile()">Save Profile</button>
             <button class="btn small" type="button" onclick="accountCancelProfileEdit()">Cancel</button>
@@ -10371,7 +10374,7 @@ function accountShowSignup(){
   accountHideGatePanels();
   const signup=document.getElementById('accountSignupPanel');if(signup)signup.style.display='block';
   const migration=document.getElementById('accountMigrationNotice');if(migration)migration.style.display=accountHasLegacyDataToMigrate()?'block':'none';
-  accountSetSignupMessage('');
+  accountSetSignupMessage('');accountValidateIBMField('signupIBM',false);
   const email=document.getElementById('accountEmail')?.value||'';
   const signupEmail=document.getElementById('signupEmail');if(signupEmail&&!signupEmail.value&&email)signupEmail.value=email;
   setTimeout(()=>document.getElementById('signupFullName')?.focus(),50);
@@ -10447,9 +10450,28 @@ function accountUpdateIdentity(user){
   if(value)localStorage.setItem(ACCOUNT_LAST_EMAIL_KEY,value);
   setTimeout(()=>{void pushRenderSettings()},0);
 }
+function accountIBMValidationMessage(value){
+  const ibm=String(value??'').trim();
+  if(!ibm)return 'Enter your 5-digit LIRR IBM number.';
+  if(/^[0-9]{7}$/.test(ibm))return 'This looks like a 7-digit MTA BSC ID. Enter your 5-digit LIRR IBM number instead.';
+  if(!/^[0-9]{5}$/.test(ibm))return 'Your LIRR IBM number must contain exactly 5 digits.';
+  return '';
+}
+function accountValidateIBMField(id,submitted=false){
+  const field=document.getElementById(id);if(!field)return false;
+  const error=document.getElementById(id+'Error');
+  const value=String(field.value||'').trim();
+  const message=accountIBMValidationMessage(value);
+  const show=!!message&&(submitted||value.length>=5||/[^0-9]/.test(value));
+  field.setAttribute('aria-invalid',show?'true':'false');
+  if(error){error.textContent=show?message:'';error.style.display=show?'block':'none';}
+  if(submitted&&message)field.focus();
+  return !message;
+}
 function accountUpdateProfileUI(profile={}){
   const name=document.getElementById('accountNameDisplay');if(name)name.textContent=profile.full_name||'Not set';
   const ibm=document.getElementById('accountIBMDisplay');if(ibm)ibm.textContent=profile.ibm_number||'Not set';
+  const notice=document.getElementById('accountIBMCorrectionNotice');if(notice)notice.style.display=profile.ibm_number&&accountIBMValidationMessage(profile.ibm_number)?'block':'none';
 }
 async function accountLoadProfile(user,client=getCloudClient()){
   const fallback={
@@ -10480,15 +10502,14 @@ function accountEditProfile(){
   const ibm=document.getElementById('accountProfileIBM');
   if(name)name.value=document.getElementById('accountNameDisplay')?.textContent==='Not set'?'':(document.getElementById('accountNameDisplay')?.textContent||'');
   if(ibm)ibm.value=document.getElementById('accountIBMDisplay')?.textContent==='Not set'?'':(document.getElementById('accountIBMDisplay')?.textContent||'');
-  accountSetProfileMessage('');editor.classList.add('open');setTimeout(()=>name?.focus(),50);
+  accountSetProfileMessage('');accountValidateIBMField('accountProfileIBM',!!ibm?.value);editor.classList.add('open');setTimeout(()=>name?.focus(),50);
 }
 function accountCancelProfileEdit(){document.getElementById('accountProfileEditor')?.classList.remove('open');accountSetProfileMessage('')}
 async function accountSaveProfile(){
   const fullName=(document.getElementById('accountProfileName')?.value||'').trim();
   const ibm=(document.getElementById('accountProfileIBM')?.value||'').trim();
   if(!fullName){accountSetProfileMessage('Enter your full name.','error');return}
-  if(!ibm){accountSetProfileMessage('Enter your IBM / employee number.','error');return}
-  if(!/^\d+$/.test(ibm)){accountSetProfileMessage('IBM / employee number must contain numbers only.','error');return}
+  if(!accountValidateIBMField('accountProfileIBM',true)){accountSetProfileMessage(accountIBMValidationMessage(ibm),'error');return}
   const client=getCloudClient();if(!client){accountSetProfileMessage('Could not connect to Engineer Pay Log. Check your internet connection.','error');return}
   const user=await cloudCurrentUser(client);if(!user){accountSetProfileMessage('Sign in before editing your profile.','error');return}
   accountSetProfileMessage('Saving…');
@@ -11165,8 +11186,7 @@ async function accountCreateAccount(){
   const password=document.getElementById('signupPassword')?.value||'';
   const confirmPassword=document.getElementById('signupConfirmPassword')?.value||'';
   if(!fullName){accountSetSignupMessage('Enter your full name.','error');return}
-  if(!ibm){accountSetSignupMessage('Enter your IBM / employee number.','error');return}
-  if(!/^\d+$/.test(ibm)){accountSetSignupMessage('IBM / employee number must contain numbers only.','error');return}
+  if(!accountValidateIBMField('signupIBM',true)){accountSetSignupMessage(accountIBMValidationMessage(ibm),'error');return}
   if(!email){accountSetSignupMessage('Enter your email address.','error');return}
   if(password.length<8){accountSetSignupMessage('Use a password with at least 8 characters.','error');return}
   if(password!==confirmPassword){accountSetSignupMessage('Passwords do not match.','error');return}
