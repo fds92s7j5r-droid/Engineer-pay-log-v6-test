@@ -2107,6 +2107,51 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
 #timeSlipCenter .timeslip-summary .num{font-size:21px}
 @media(min-width:700px){#timeSlipCenter .timeslip-summary{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
+
+<style id="rc9c-account-presentation">
+/* RC9C: account-gate presentation only */
+#accountGate{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));}
+#accountLoginCard{max-height:100%;overscroll-behavior:contain;}
+#accountLoginCard.onboarding-mode{width:min(580px,100%);padding:12px;border-radius:22px;}
+.rc9c-welcome-hero{background:linear-gradient(135deg,#10263f,#17436a);color:#fff;border-radius:17px;padding:20px;}
+.rc9c-brand{display:flex;gap:10px;align-items:center;margin-bottom:20px;}
+.rc9c-brand img{width:45px;height:45px;border-radius:10px;flex:none;}
+.rc9c-brand strong,.rc9c-brand span{display:block;color:#fff;}
+.rc9c-brand strong{font-size:16px;letter-spacing:-.02em;}
+.rc9c-brand span{font-size:11px;color:#c9dcef;margin-top:3px;}
+#accountOnboardingPanel .rc9c-welcome-hero h2{color:#fff;font-size:clamp(30px,8vw,42px);line-height:1.04;letter-spacing:-.035em;}
+.rc9c-tagline{font-size:14px;color:#d8e6f3;margin:10px 0 17px;line-height:1.4;}
+.rc9c-trial{border-top:1px solid #52718c;padding-top:15px;margin-bottom:15px;}
+.rc9c-trial strong,.rc9c-trial span{display:block;}
+.rc9c-trial strong{color:#fff;font-size:24px;letter-spacing:-.02em;margin-bottom:5px;}
+.rc9c-trial span{color:#d8e6f3;font-size:13px;line-height:1.45;}
+.rc9c-actions{display:grid;gap:8px;}
+.rc9c-actions button,.rc9c-actions a{font:inherit;font-size:14px;font-weight:750;min-height:44px;border-radius:11px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:9px;text-decoration:none;cursor:pointer;}
+.rc9c-primary{color:#102e50;background:#fff;border:1px solid #fff;}
+.rc9c-demo{color:#fff;background:transparent;border:1px solid #a8c4de;}
+.rc9c-signin{color:#e0ebf5;background:transparent;border:0;flex-wrap:wrap;gap:4px!important;}
+.rc9c-signin strong{text-decoration:underline;text-underline-offset:3px;}
+.rc9c-actions :focus-visible{outline:3px solid #a7d5ff;outline-offset:2px;}
+.rc9c-demo-note{margin:1px 0 0;text-align:center;color:#c9dcef;font-size:11px;line-height:1.45;}
+.rc9c-feature-heading{display:flex;align-items:center;gap:12px;margin:14px 3px 8px;}
+.rc9c-feature-heading img{width:40px;height:65px;object-fit:contain;border-radius:6px;flex:none;}
+.rc9c-feature-heading h3{font-size:17px;line-height:1.15;margin:0 0 4px;color:var(--ink);}
+.rc9c-feature-heading p,.rc9c-terms{font-size:12px;line-height:1.45;color:var(--muted);margin:0;}
+.rc9c-features{gap:8px;}
+.rc9c-features .account-onboarding-feature{padding:12px;}
+.rc9c-features .account-onboarding-feature strong{font-size:13px;}
+.rc9c-features .account-onboarding-feature span{font-size:12px;}
+.rc9c-terms{margin:13px 4px 0;}
+.rc9c-signup-trial{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0 14px;background:var(--soft,var(--bg));color:var(--ink);}
+.rc9c-signup-trial strong,.rc9c-signup-trial span{display:block;line-height:1.45;}
+.rc9c-signup-trial strong{font-size:13px;}
+.rc9c-signup-trial span{font-size:12px;color:var(--muted);margin-top:4px;}
+#accountLoginCard .rc9c-back{color:var(--muted);font-weight:650;min-height:44px;}
+#accountLoginCard:not(.onboarding-mode) .account-login-brand{margin-bottom:15px;}
+#accountLoginCard:not(.onboarding-mode) .account-login-icon{width:54px;height:54px;margin-bottom:8px;}
+#accountLoginCard .account-turnstile-wrap{max-width:100%;}
+@media(max-width:350px){.rc9c-welcome-hero{padding:14px;}.rc9c-brand{margin-bottom:14px;}#accountLoginCard.onboarding-mode{padding:8px;}.rc9c-actions button,.rc9c-actions a{font-size:13px;}}
+</style>
 </head>
 <body>
 <div id="accountGate" class="account-gate" aria-live="polite">
@@ -2119,30 +2164,26 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
     <div id="accountGateChecking" class="account-gate-checking">Checking your account…</div>
     <div id="accountGateForm" style="display:none">
       <div id="accountOnboardingPanel" class="account-onboarding" style="display:none">
-        <div class="account-onboarding-hero">
-          <img class="account-onboarding-mascot" src="./icons/presenting-engineer.jpg" alt="" aria-hidden="true">
-          <div>
-            <div class="account-onboarding-kicker">Engineer Pay Log</div>
-            <h2>More than a digital time book</h2>
-            <p class="account-onboarding-lead">Engineer Pay Log brings shift entry, Crew Book tools, bidding, seniority planning, pay tracking, and time-slip follow-up into one LIRR Engineer-focused app.</p>
+        <div class="rc9c-welcome-hero">
+          <div class="rc9c-brand"><img src="./icons/icon-192.png" alt=""><div><strong>Engineer Pay Log</strong><span>Built for LIRR Engineers</span></div></div>
+          <h2>New Year.<br>New Time Book.</h2>
+          <p class="rc9c-tagline">Your jobs. Your hours. Your earnings.</p>
+          <div class="rc9c-trial"><strong>30 days free</strong><span>No credit card required.<br>$5/month for continued full access.</span></div>
+          <div class="rc9c-actions">
+            <button class="rc9c-primary" type="button" onclick="accountShowSignup()">Start your free trial</button>
+            <a class="rc9c-demo" href="./demo.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z" stroke-linejoin="round"/></svg> Explore interactive demo</a>
+            <button class="rc9c-signin" type="button" onclick="accountShowSignIn()">Already have an account? <strong>Sign in</strong></button>
           </div>
+          <p class="rc9c-demo-note">Try a fictional time book. No account required.</p>
         </div>
-        <div class="account-onboarding-grid">
-          <div class="account-onboarding-feature"><strong>Fast shift entry & earnings</strong><span>Track assignments, report/release times, crew names, penalties, meals, overtime, and yearly earnings — with smart autofill where it helps.</span></div>
-          <div class="account-onboarding-feature"><strong>Crew Book Assistance & job lookup</strong><span>Look up passenger and relief assignments by date, review report/release times and relief coverage, compare jobs, and view the matching Crew Book assignment image.</span></div>
-          <div class="account-onboarding-feature"><strong>Bid Sheet & Trim Assistants</strong><span>Build a bid sheet in priority order, compare available assignments, and use current roster data to explore jobs below your seniority position.</span></div>
-          <div class="account-onboarding-feature"><strong>Paychecks, claims & Time Slip Center</strong><span>Estimate pay, track penalties and claims, save time-slip photos, monitor deadlines, and keep Wage Examiner follow-up organized.</span></div>
-          <div class="account-onboarding-feature"><strong>Cloud sync with offline support</strong><span>Your time book follows your account across devices while local work remains available when your connection is limited.</span></div>
-          <div class="account-onboarding-feature"><strong>Built for the way LIRR Engineers work</strong><span>Date-aware Crew Book revisions, relief-job detail, Quick Job Lookup, Community Notes, and railroad-specific workflows are built into the app.</span></div>
+        <div class="rc9c-feature-heading"><img src="./icons/presenting-engineer.jpg" alt="" aria-hidden="true"><div><h3>More than a digital time book</h3><p>Tools for the way LIRR engineers work.</p></div></div>
+        <div class="account-onboarding-grid rc9c-features">
+          <div class="account-onboarding-feature"><strong>Know what you've earned</strong><span>Record shifts, hours, overtime and penalties. Estimate your upcoming gross paycheck.</span></div>
+          <div class="account-onboarding-feature"><strong>Find your next job</strong><span>Browse Crew Book schedules, compare jobs, plan bids and find jobs below you in seniority.</span></div>
+          <div class="account-onboarding-feature"><strong>Stay on top of Time Slips</strong><span>Track claims, submission deadlines, photos and Wage Examiners follow-up.</span></div>
+          <div class="account-onboarding-feature"><strong>Your time book goes with you</strong><span>Sync across devices, with offline support when your connection is limited.</span></div>
         </div>
-        <div class="account-demo-cta">
-          <div class="account-demo-cta-copy"><strong>Want to look around first?</strong><span>Explore a working copy of Engineer Pay Log with sample shifts. Demo changes stay separate from your real time book.</span></div>
-          <a class="btn" href="./demo.html">Explore Demo</a>
-        </div>
-        <div class="account-onboarding-actions">
-          <button class="btn primary" type="button" onclick="accountShowSignup()">Create Account</button>
-          <button class="btn account-onboarding-signin" type="button" onclick="accountShowSignIn()">Sign In</button>
-        </div>
+        <p class="rc9c-terms">If you choose not to subscribe after your trial, your existing records remain available to view and export in read-only mode. EPL is an independent, unofficial tool.</p>
         <div class="account-onboarding-note">Your personal Engineer Pay Log data stays private to your account. Existing local data is preserved during account migration.</div>
       </div>
 
@@ -2160,12 +2201,14 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
         <button class="btn primary account-login-primary" type="button" onclick="cloudSignIn()">Sign In</button>
         <button class="account-text-link" type="button" onclick="accountShowForgotPassword()">Forgot password?</button>
         <button class="account-text-link" type="button" onclick="accountShowSignup()">Create an account</button>
+        <button class="account-text-link rc9c-back" type="button" onclick="accountShowOnboarding()">Back to welcome</button>
         <div id="accountGateMessage" class="account-gate-message">Sign in to access your Engineer Pay Log account.</div>
         <div class="account-login-footnote">Your shift history is tied to your account and can follow you across devices. Offline work will sync when your connection returns.</div>
       </div>
 
       <div id="accountSignupPanel" style="display:none">
         <h2 class="account-screen-title">Create your account</h2>
+        <div class="rc9c-signup-trial"><strong>30 days free · No credit card required</strong><span>$5/month for full access after your trial. Existing records remain available in read-only mode if you do not subscribe.</span></div>
         <div id="accountMigrationNotice" class="account-migration-notice" style="display:none">
           <strong>Your existing Engineer Pay Log data is safe.</strong>
           Creating an account will not erase or replace the shifts already stored on this device. After you create your account and sign in, your existing data will automatically sync to your account so you can access it across devices.
@@ -2179,6 +2222,7 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
         <div class="account-turnstile-note">Protected by Cloudflare Turnstile</div>
         <button class="btn primary account-login-primary" type="button" onclick="accountCreateAccount()">Create Account</button>
         <button class="account-text-link" type="button" onclick="accountShowSignIn()">Already have an account? Sign in</button>
+        <button class="account-text-link rc9c-back" type="button" onclick="accountShowOnboarding()">Back to welcome</button>
         <div id="accountSignupMessage" class="account-gate-message"></div>
       </div>
 
@@ -10283,7 +10327,7 @@ const ACCOUNT_ONBOARDING_SEEN_KEY='engineerPayLogCloudOnboardingSeen_v1';
 const ACCOUNT_ENTRY_INTENT=new URLSearchParams(window.location.search).get('auth')||'';
 function accountSetGateCardMode(mode='auth'){
   const card=document.getElementById('accountLoginCard');
-  if(card)card.classList.toggle('onboarding-mode',mode==='onboarding');
+  if(card){card.classList.toggle('onboarding-mode',mode==='onboarding');card.scrollTop=0;}
 }
 function accountHideGatePanels(){
   ['accountOnboardingPanel','accountSignInPanel','accountSignupPanel','accountCheckEmailPanel','accountMigrationHandoffPanel','accountForgotPanel','accountResetEmailPanel','accountUpdatePasswordPanel','accountPasswordUpdatedPanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});
