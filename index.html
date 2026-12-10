@@ -2153,7 +2153,33 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
 #accountLoginCard .account-turnstile-wrap{max-width:100%;}
 @media(max-width:350px){.rc9c-welcome-hero{padding:14px;}.rc9c-brand{margin-bottom:14px;}#accountLoginCard.onboarding-mode{padding:8px;}.rc9c-actions button,.rc9c-actions a{font-size:13px;}}
 </style>
-</head>
+<style id="rc9d-first-steps-style">
+#dashboardView .dashboard-grid>#rc9dWelcomeCard{order:1;padding:0;overflow:hidden;box-shadow:none}
+#rc9dWelcomeCard[hidden]{display:none!important}
+.rc9d-intro{padding:15px 16px;background:linear-gradient(140deg,#10263f,#16436b);color:#fff}
+.rc9d-intro .rc9d-kicker{font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:#c8deef;margin-bottom:5px}
+.rc9d-intro h2{font-size:21px;line-height:1.22;margin:0 0 6px;color:#fff;letter-spacing:-.025em}
+.rc9d-intro p{font-size:12px;color:#d4e4f2;line-height:1.45;margin:0}
+.rc9d-steps{display:grid;gap:0;padding:4px 13px;background:var(--card)}
+.rc9d-step{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.rc9d-step:last-child{border-bottom:0}
+.rc9d-step-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--soft,var(--bg));color:var(--ink)}
+.rc9d-step-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rc9d-step strong{display:block;font-size:13px;color:var(--ink);line-height:1.3}
+.rc9d-step small{display:block;font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
+.rc9d-trainee-tip{margin:0 13px;padding:8px 0 0;border-top:1px solid var(--line);font-size:11px;line-height:1.45;color:var(--muted)}
+.rc9d-guide-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 13px 13px}
+.rc9d-guide-actions .btn,.rc9d-empty-actions .btn{min-height:44px;font-size:13px;white-space:normal}
+.rc9d-empty{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;text-align:left;min-width:0}
+.rc9d-empty strong{font-size:15px;color:var(--ink)}.rc9d-empty p{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
+.rc9d-empty-actions{display:flex;gap:8px;flex-wrap:wrap}.rc9d-empty-actions .btn{flex:1 1 115px}
+#rc9dSettingsGuide .rc9d-steps{padding:0}
+</style>
+<style id="rc9d2-preview-style">
+#rc9d2PreviewDisclosure[hidden],#rc9d2PreviewOverlay[hidden]{display:none!important}
+#rc9d2PreviewOverlay{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rc9d2-preview-bar{flex:none;padding:10px 12px;background:#102e50;color:white;display:grid;gap:8px;box-shadow:0 2px 8px #0003}.rc9d2-preview-bar strong{font-size:14px}.rc9d2-preview-bar small{font-size:11px;color:#cfdfed}.rc9d2-preview-row{display:flex;gap:8px;align-items:center}.rc9d2-preview-row select{min-width:0;flex:1;font-size:13px;min-height:40px}.rc9d2-preview-row button{min-height:40px;white-space:nowrap;font-size:13px}.rc9d2-preview-frame{flex:1;width:100%;min-height:0;border:0;background:#eaf0f7}.rc9d2-preview-error{padding:12px;color:var(--ink);font-size:14px}
+</style></head>
 <body>
 <div id="accountGate" class="account-gate" aria-live="polite">
   <div id="accountLoginCard" class="account-login-card">
@@ -2329,6 +2355,12 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
           <button type="button" class="dash-hero-paycheck" onclick="openPaychecks()"><span class="dash-earnings-label">Next paycheck · gross</span><strong class="dash-earnings-value" id="dashHeroPaycheck">$0.00</strong><span class="dash-earnings-sub" id="dashHeroPayday">View estimate</span></button>
         </div>
       </div>
+      <section id="rc9dWelcomeCard" class="card span12" aria-labelledby="rc9dWelcomeTitle" hidden>
+        <div class="rc9d-intro"><div class="rc9d-kicker">Your new time book</div><h2 id="rc9dWelcomeTitle">Welcome to Engineer Pay Log!</h2><p>Here are a few ways to get started. Explore at your own pace.</p></div>
+        <div class="rc9d-steps"><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><strong>Record your first shift</strong><small>Enter a job, fill from the Crew Book and calculate your earnings.</small></div></div><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17h14M7 17V6h10v11M7 11h10M9 21l2-4m4 4-2-4"/></svg></span><div><strong>Set up My Job (optional)</strong><small>Own a regular job or relief crew? Set up quick entry. Extra List engineers can skip this.</small></div></div><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v15M12 5C8 2 4 3 3 4v15c4-2 6-1 9 1 3-2 5-3 9-1V4c-4-1-6-1-9 1"/></svg></span><div><strong>Explore Crew Book Tools</strong><small>Look up jobs, compare pay, plan bids and find jobs below you.</small></div></div><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3M8 8h8M8 12h8"/></svg></span><div><strong>Track your Time Slips</strong><small>Track claims, submission deadlines and payment results.</small></div></div></div>
+        <p class="rc9d-trainee-tip">Trainees: enable Engineer Trainee Mode in Settings for trainee-specific entry and pay.</p>
+        <div class="rc9d-guide-actions"><button class="btn primary" type="button" onclick="rc9dStartFirstShift()">Get started</button><button class="btn" type="button" onclick="rc9dDismissGuide()">Skip for now</button></div>
+      </section>
       <div class="dash-notices">
     <div id="timeSlipDeadlineBanner" class="time-slip-deadline-banner" role="status"></div>
     <div id="timeSlipWageBanner" class="time-slip-wage-banner" role="status"></div>
@@ -3073,6 +3105,10 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
           </div>
         </details>
 
+        <details class="developer-tool-disclosure" id="rc9d2PreviewDisclosure" hidden>
+          <summary><span><strong>New Subscriber Preview</strong><small>Test onboarding with a fictional account and empty time book.</small></span><span class="settings-chevron">›</span></summary>
+          <div class="developer-tool-disclosure-body"><p class="developer-tool-copy">Isolated GitHub test only. No real records, profile, subscription or cloud data are changed. Practice shifts disappear when you exit or reset. Live account and roster services are disabled.</p><button type="button" class="btn primary" onclick="rc9d2OpenPreview()">Launch new subscriber preview</button></div>
+        </details>
         <details class="developer-tool-disclosure" id="developerLocalTestingDisclosure">
           <summary><span><strong>Local Testing State</strong><small>Test Trim rank and Bid Sheet lifecycle behavior on this device.</small></span><span class="settings-chevron">›</span></summary>
           <div class="developer-tool-disclosure-body">
@@ -3565,6 +3601,11 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
 
       <div class="card span12 settings-card" id="referenceHelpSettingsCard">
         <div class="section-title settings-heading"><div><h2>Reference & Help</h2><p>Details that are useful when you need them, without cluttering everyday settings.</p></div></div>
+
+        <details id="rc9dSettingsGuide" class="settings-disclosure">
+          <summary><span><strong>Getting Started</strong><small>Quick guide to your time book and Crew Book tools.</small></span><span class="settings-chevron">›</span></summary>
+          <div class="settings-disclosure-body"><div class="rc9d-steps"><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><strong>Record your first shift</strong><small>Enter a job, fill from the Crew Book and calculate your earnings.</small></div></div><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17h14M7 17V6h10v11M7 11h10M9 21l2-4m4 4-2-4"/></svg></span><div><strong>Set up My Job (optional)</strong><small>Own a regular job or relief crew? Set up quick entry. Extra List engineers can skip this.</small></div></div><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v15M12 5C8 2 4 3 3 4v15c4-2 6-1 9 1 3-2 5-3 9-1V4c-4-1-6-1-9 1"/></svg></span><div><strong>Explore Crew Book Tools</strong><small>Look up jobs, compare pay, plan bids and find jobs below you.</small></div></div><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3M8 8h8M8 12h8"/></svg></span><div><strong>Track your Time Slips</strong><small>Track claims, submission deadlines and payment results.</small></div></div><div class="rc9d-step"><span class="rc9d-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></span><div><strong>Engineer trainees</strong><small>Use Settings → Engineer Trainee Mode for trainee-specific shift entry and pay rules.</small></div></div></div><p class="notice">Engineer Pay Log is a personal, unofficial tracking tool. Verify payroll against official records.</p></div>
+        </details>
 
         <details class="settings-disclosure">
           <summary><span><strong>Pay Rules & Rates</strong><small>Rate table Jul 29, 2026 • 8-hour minimum • reference details</small></span><span class="settings-chevron">›</span></summary>
@@ -9309,6 +9350,35 @@ let cloudClient=null;
 // Starting multiple Supabase auth calls during initial render can deadlock Safari's auth lock and
 // can also cache a false 'no bid sheet' result before the user session is restored.
 let accountStartupResolved=false;
+// RC9D: an explicit signup marker is required; absence of local shifts alone never identifies a new account.
+let rc9dIdentity=null;
+const RC9D_GUIDE_KEY='eplFirstStepsDismissed_v1:';
+function rc9dIsFreshSignup(user,now=Date.now()){
+  const age=now-Date.parse(user?.created_at||'');
+  return !!user?.id&&user?.user_metadata?.epl_first_steps_v1===true&&user?.user_metadata?.existing_local_timebook_at_signup!==true&&user?.user_metadata?.local_timebook_migrated!==true&&Number.isFinite(age)&&age>=0&&age<=7*86400000;
+}
+function rc9dActiveIdentity(){return rc9dIdentity&&accountGuardWorkspace(rc9dIdentity)?rc9dIdentity:null}
+function rc9dGateClosed(){const g=document.getElementById('accountGate');return !!g&&g.style.display==='none'}
+function rc9dGuideDismissed(user){try{return localStorage.getItem(RC9D_GUIDE_KEY+user.id)==='yes'}catch{return false}}
+let rc9dDismissedThisSession=new Set();
+function rc9dDismissGuide(){const user=rc9dActiveIdentity();if(user){rc9dDismissedThisSession.add(user.id);try{localStorage.setItem(RC9D_GUIDE_KEY+user.id,'yes')}catch{}}rc9dRefreshFirstSteps();}
+function rc9dStartFirstShift(){
+  if(!billingRequireWriteAccess())return;
+  if(!getHireDate()&&!isTraineeMode()){
+    setWelcomeMigrationMode(false);updateWelcomeRate();document.getElementById('welcomeModal')?.classList.add('open');return;
+  }
+  rc9dDismissGuide();newShift();
+}
+function rc9dRefreshFirstSteps(){
+  const card=document.getElementById('rc9dWelcomeCard'),user=rc9dActiveIdentity(),active=!!user&&rc9dGateClosed();
+  const fresh=active&&rc9dIsFreshSignup(user),empty=Array.isArray(shifts)&&shifts.length===0;
+  if(card)card.hidden=!(fresh&&empty&&!billingIsReadOnly()&&!rc9dDismissedThisSession.has(user.id)&&!rc9dGuideDismissed(user));
+  const recent=document.getElementById('recentShifts');
+  if(!recent||!empty)return;
+  if(!active||billingIsReadOnly()){recent.innerHTML='<div class="empty">No shifts saved yet.</div>';return;}
+  recent.innerHTML=`<div class="rc9d-empty"><strong>${fresh?'Your time book starts here':'No shifts on this device yet'}</strong><p>${fresh?'Record a shift to start tracking your hours, earnings and estimated paychecks.':'Add a shift to track earnings, or sync your account to restore saved records.'}</p><div class="rc9d-empty-actions"><button type="button" class="btn primary" onclick="rc9dStartFirstShift()">${!getHireDate()&&!isTraineeMode()?'Set start date':'Add shift'}</button><button type="button" class="btn" onclick="openQuickJobLookup()">Browse Crew Book</button></div></div>`;
+}
+
 let accountPostStartupLoadsStarted=false;
 let accountRecoveryIntent=new URLSearchParams(window.location.search).get('password-recovery')==='1';
 let accountRecoveryListenerBound=false;
@@ -9394,7 +9464,7 @@ function billingAcknowledgeIntro(){localStorage.setItem(BILLING_INTRO_SEEN_KEY,'
 function billingRenderUI(){
   const status=document.getElementById('billingSettingsStatus'),primary=document.getElementById('billingPrimaryBtn'),manage=document.getElementById('billingManageBtn'),banner=document.getElementById('billingReadOnlyBanner'),subtitle=document.getElementById('billingSettingsSubtitle');
   document.body.classList.toggle('billing-read-only',billingIsReadOnly());
-  banner?.classList.toggle('show',billingIsReadOnly());
+  banner?.classList.toggle('show',billingIsReadOnly());rc9dRefreshFirstSteps();
   if(!status)return;
   const e=billingState.entitlement||{},state=e.access_state||'',days=Number(billingState.days_remaining||0),trialEnd=billingDate(e.trial_ends_at),periodEnd=billingDate(e.current_period_end),payment=!!e.payment_method_on_file;
   let title='Subscription setup',copy='Billing is being initialized. Your app remains fully available.',showPrimary=false,showManage=false;
@@ -10489,8 +10559,9 @@ function accountShowGate(message='Sign in to access your Engineer Pay Log accoun
   const form=document.getElementById('accountGateForm');if(form)form.style.display='block';
   accountShowSignIn(message);
 }
-function accountHideGate(){const gate=document.getElementById('accountGate');if(gate)gate.style.display='none';scheduleInstallOnboarding(1200);schedulePushOnboarding(3600);setTimeout(()=>{void billingRefresh().then(()=>billingHandleReturn())},350)}
+function accountHideGate(){const gate=document.getElementById('accountGate');if(gate)gate.style.display='none';rc9dRefreshFirstSteps();scheduleInstallOnboarding(1200);schedulePushOnboarding(3600);setTimeout(()=>{void billingRefresh().then(()=>billingHandleReturn())},350)}
 function accountUpdateIdentity(user){
+  rc9dIdentity=user?.id?user:null;rc9dRefreshFirstSteps();
   const value=user?.email||'';
   const email=document.getElementById('accountEmailDisplay');if(email)email.textContent=value||'Signed out';
   if(value)localStorage.setItem(ACCOUNT_LAST_EMAIL_KEY,value);
@@ -11243,7 +11314,7 @@ async function accountCreateAccount(){
   const {data,error}=await client.auth.signUp({
     email,
     password,
-    options:{data:{full_name:fullName,ibm_number:ibm,existing_local_timebook_at_signup:hadExistingLocalData,local_timebook_migrated:false},captchaToken,emailRedirectTo:window.location.origin}
+    options:{data:{full_name:fullName,ibm_number:ibm,existing_local_timebook_at_signup:hadExistingLocalData,local_timebook_migrated:false,epl_first_steps_v1:!hadExistingLocalData},captchaToken,emailRedirectTo:window.location.origin}
   });
   accountResetTurnstile('signup');
   if(error){accountSetSignupMessage(`Account creation failed: ${error.message}`,'error');setCloudTestStatus(`Account creation failed: ${error.message}`);return}
@@ -13628,7 +13699,7 @@ function renderDashboard(){
   const monthLabel=document.getElementById('dashMonthLabel');if(monthLabel)monthLabel.textContent=now.toLocaleDateString('en-US',{month:'long'})+' earnings';
   monthTotal.textContent=money(month.reduce((a,x)=>a+x.c.total,0));monthCount.textContent=`${month.length} paid shift${month.length===1?'':'s'}`;
   const currentYear=String(new Date().getFullYear()),yr=valid.filter(x=>x.s.date.startsWith(currentYear+'-'));const yearLabel=document.getElementById('yearTotalLabel');if(yearLabel)yearLabel.textContent=currentYear;yearTotal.textContent=money(yr.reduce((a,x)=>a+x.c.total,0));yearHours.textContent=`${fmtMinutes(yr.reduce((a,x)=>a+x.c.actual,0))} actual hours`;
-  const mh=document.getElementById('monthHours');if(mh)mh.textContent=fmtMinutes(month.reduce((a,x)=>a+(x.c.actual||0),0));recentShifts.innerHTML=valid.length?valid.slice(0,5).map(x=>shiftHTML(x.s,{showFatigue:fatigueBadgesVisible(),dashboard:true})).join(''):'<div class="empty">No shifts saved yet.</div>';
+  const mh=document.getElementById('monthHours');if(mh)mh.textContent=fmtMinutes(month.reduce((a,x)=>a+(x.c.actual||0),0));recentShifts.innerHTML=valid.length?valid.slice(0,5).map(x=>shiftHTML(x.s,{showFatigue:fatigueBadgesVisible(),dashboard:true})).join(''):'<div class="empty">No shifts saved yet.</div>';rc9dRefreshFirstSteps();
   const pi=paycheckInfo(0),amount=document.getElementById('dashPaycheckAmount'),dates=document.getElementById('dashPaycheckDates');
   const pendingToggle=document.getElementById('dashIncludePendingSlips'),pendingNote=document.getElementById('dashPendingSlipEstimateNote');if(pendingToggle)pendingToggle.checked=pi.includePending;if(pendingNote)pendingNote.textContent=pendingEstimateNote(pi);
   if(amount)amount.textContent=money(pi.total);const heroAmount=document.getElementById('dashHeroPaycheck'),heroPayday=document.getElementById('dashHeroPayday');if(heroAmount)heroAmount.textContent=money(pi.total);if(heroPayday)heroPayday.textContent='Pays '+pi.payday.toLocaleDateString('en-US',{month:'short',day:'numeric'})+(pi.includePending?' · incl. pending':'')+' ›';if(dates)dates.textContent=`${pi.periodStart.toLocaleDateString('en-US',{month:'short',day:'numeric'})}–${pi.periodEnd.toLocaleDateString('en-US',{month:'short',day:'numeric'})} • pays ${pi.payday.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
@@ -15937,7 +16008,23 @@ function rosterDateDisplay(value){
   if(!value)return 'Unknown source time';
   try{return new Date(value).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}catch{return String(value)}
 }
+// RC9D.2: test preview never replaces the signed-in workspace.
+let rc9d2PreviewSource=null,rc9d2PreviewGeneration=0,rc9d2PreviewOverflow='',rc9d2PreviewFocus=null;
+function rc9d2PreviewAllowed(){return !!EPL_TEST_TOOLS_ENABLED&&!!rosterAdminState?.checked&&!!rosterAdminState?.canPublish;}
+function rc9d2UpdateVisibility(){const el=document.getElementById('rc9d2PreviewDisclosure');if(el)el.hidden=!rc9d2PreviewAllowed();if(!rc9d2PreviewAllowed()&&!document.getElementById('rc9d2PreviewOverlay')?.hidden)rc9d2ClosePreview();}
+async function rc9d2OpenPreview(){
+ if(!rc9d2PreviewAllowed())return;
+ const overlay=document.getElementById('rc9d2PreviewOverlay'),error=document.getElementById('rc9d2PreviewError');
+ if(!overlay.hidden)return;
+ rc9d2PreviewFocus=document.activeElement;rc9d2PreviewOverflow=document.body.style.overflow;document.body.style.overflow='hidden';overlay.hidden=false;error.hidden=false;error.textContent='Loading isolated preview…';
+ const generation=++rc9d2PreviewGeneration;document.getElementById('rc9d2PreviewScenario').value='new';
+ try{const r=await fetch('./onboarding-preview-rc9d2.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('Preview file missing. Upload onboarding-preview-rc9d2.json with this build.');const d=await r.json();if(d.version!=='rc9d2'||typeof d.html!=='string'||!d.html.includes('__RC9D2_SCENARIO__'))throw Error('Preview file does not match RC9D.2.');if(generation!==rc9d2PreviewGeneration||overlay.hidden||!rc9d2PreviewAllowed())return;rc9d2PreviewSource=d.html;rc9d2ResetPreview();}catch(e){if(generation===rc9d2PreviewGeneration){error.textContent='Preview unavailable: '+(e?.message||'Could not load preview.');}}
+}
+function rc9d2ResetPreview(){if(!rc9d2PreviewAllowed()||!rc9d2PreviewSource||document.getElementById('rc9d2PreviewOverlay').hidden)return;const chosen=document.getElementById('rc9d2PreviewScenario').value;const scenario=['new','before-setup','existing','migrated','readonly'].includes(chosen)?chosen:'new';const frame=document.getElementById('rc9d2PreviewFrame');frame.srcdoc=rc9d2PreviewSource.replace('__RC9D2_SCENARIO__',scenario);document.getElementById('rc9d2PreviewError').hidden=true;}
+function rc9d2ClosePreview(){const overlay=document.getElementById('rc9d2PreviewOverlay');if(!overlay||overlay.hidden)return;rc9d2PreviewGeneration++;const frame=document.getElementById('rc9d2PreviewFrame');frame.srcdoc='';rc9d2PreviewSource=null;overlay.hidden=true;document.body.style.overflow=rc9d2PreviewOverflow;rc9d2PreviewFocus?.focus?.();rc9d2PreviewFocus=null;}
+
 function developerApplyEnvironmentVisibility(){
+  rc9d2UpdateVisibility();
   const testOnly=!!EPL_TEST_TOOLS_ENABLED;
   const localTesting=document.getElementById('developerLocalTestingDisclosure');
   const lifecycleBox=document.getElementById('bidLifecycleDeveloperTestBox');
@@ -15962,7 +16049,7 @@ async function rosterCheckAdmin(force=false){
   developerApplyEnvironmentVisibility();
   futureCrewBookApplyVisibility();
   const card=document.getElementById('rosterAdminCard'),bidCard=document.getElementById('bidSheetAdminCard'),awardCard=document.getElementById('awardAdminCard'),devCard=document.getElementById('developerToolsCard');if(!card&&!bidCard&&!awardCard&&!devCard)return false;
-  const toggleCards=show=>{card?.classList.toggle('show',show);bidCard?.classList.toggle('show',show);awardCard?.classList.toggle('show',show);devCard?.classList.toggle('show',show);const health=document.getElementById('rosterHealthR5EDisclosure');if(health)health.hidden=!show};
+  const toggleCards=show=>{rc9d2UpdateVisibility();card?.classList.toggle('show',show);bidCard?.classList.toggle('show',show);awardCard?.classList.toggle('show',show);devCard?.classList.toggle('show',show);const health=document.getElementById('rosterHealthR5EDisclosure');if(health)health.hidden=!show};
   if(rosterAdminState.checked&&!force){toggleCards(!!rosterAdminState.canPublish);trimDevUpdateModeAvailability();bidLifecycleInitControls();bidLifecycleRender();void pushRenderSettings();if(rosterAdminState.canPublish){void crewOpsProductionLoad(false);void crewOpsCloudLoadLatest(false);void crewOpsTestChannelLoad(false);if(EPL_TEST_TOOLS_ENABLED)developerRenderTestState();void communityModerationLoad(false)}return rosterAdminState.canPublish}
   const client=getCloudClient();if(!client){toggleCards(false);return false}
   const user=await cloudCurrentUser(client);if(!user){toggleCards(false);return false}
@@ -18178,5 +18265,8 @@ function prepareWelcomeForMigratedUser(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons,{once:true});else addButtons();
 })();
 </script>
-</body>
+<div id="rc9d2PreviewOverlay" hidden role="dialog" aria-modal="true" aria-label="Isolated new subscriber preview">
+ <div class="rc9d2-preview-bar"><strong>New Subscriber Preview · TEST ONLY</strong><small>Fictional account • Practice changes are discarded on exit/reset.</small><div class="rc9d2-preview-row"><select id="rc9d2PreviewScenario" aria-label="Preview scenario" onchange="rc9d2ResetPreview()"><option value="new">New account · start date set</option><option value="before-setup">New account · before start date</option><option value="existing">Existing empty account</option><option value="migrated">Migrated account</option><option value="readonly">Read-only account</option></select><button class="btn" type="button" onclick="rc9d2ResetPreview()">Reset</button><button class="btn" type="button" onclick="rc9d2ClosePreview()">Exit</button></div></div>
+ <div id="rc9d2PreviewError" class="rc9d2-preview-error" role="status" hidden></div><iframe id="rc9d2PreviewFrame" class="rc9d2-preview-frame" title="Fictional new subscriber time book" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
+</div></body>
 </html>
