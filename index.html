@@ -7038,18 +7038,22 @@ const GO203_OFFICIAL_HOLIDAY_DATES=Object.freeze({
  '2027-01-01':"New Year's Day",
  '2027-02-15':"Presidents Day"
 });
+// RC10: verified Christmas/New Year H-job time alternatives, GO 203 holiday pages H-34 through H-79.
+// Overnight movement dates select Dec 26 / Jan 2 alternatives. H-27 and H-37 remain manual.
+const GO203_WINTER_H_EXACT_TIMES=Object.freeze({"20":{"start":"21:15","end":"03:30"},"41":{"start":"19:25","end":"02:13"},"85":{"start":"00:15","end":"08:41"},"100":{"start":"13:31","end":"21:25"},"165":{"start":"16:19","end":"01:37"},"186":{"start":"16:10","end":"00:40"},"201":{"start":"16:05","end":"00:40"},"202":{"start":"17:05","end":"00:45"},"232":{"start":"18:17","end":"02:32"},"240":{"start":"15:37","end":"00:41"},"270":{"start":"18:14","end":"02:51"},"271":{"start":"20:14","end":"04:37"},"274":{"start":"17:14","end":"01:51"},"329":{"start":"17:23","end":"02:01"},"352":{"start":"14:38","end":"01:47"},"354":{"start":"15:50","end":"03:29"},"355":{"start":"15:40","end":"01:52"},"358":{"start":"18:38","end":"04:37"}});
 function crewBookLookupOfficialHolidayH(key,date){
  const label=GO203_OFFICIAL_HOLIDAY_DATES[date],k=normalizeCrewBookKey(key),h=k.match(/^H-(\d+)$/);
  if(!label||!h||date<'2026-11-09')return null;
  const n=h[1],row=GO203_HOLIDAY_OFFICIAL_H_JOBS[n];
  if(!row)return null;
  // Printed applicability restrictions, distinct from staffing coverage.
- if(n==='365'||n==='367'||(n==='366'&&date==='2027-02-15')||(n==='63'&&date==='2027-02-15'))return null;
+ const winterHoliday=date==='2026-12-25'||date==='2027-01-01';
+ if(n==='365'||n==='367'||(n==='366'&&date==='2027-02-15')||(n==='63'&&date==='2027-02-15')||(winterHoliday&&(n==='7'||n==='204')))return null;
  const base={key:k,h:n,source:'holiday',officialHJob:true,day:crewBookDayForDate(date),holidayDate:date,holidayLabel:label,job:{terminal:row.terminal,relief:[]},page:row.page,bookPage:row.book,mealDot:row.mealDot};
  // Some holiday pages contain starred alternatives that require exact date
  // selection. Today's verified Nov. 26 branch wins over the generic print.
- const exact=date==='2026-11-26'?GO203_THANKSGIVING_H_EXACT_TIMES[n]:null;
- if(date!=='2026-11-26'&&row.variants)return {...base,state:'unresolved'};
+ const exact=date==='2026-11-26'?GO203_THANKSGIVING_H_EXACT_TIMES[n]:winterHoliday?GO203_WINTER_H_EXACT_TIMES[n]:null;
+ if(date!=='2026-11-26'&&row.variants&&!exact)return {...base,state:'unresolved'};
  const start=exact?.start||row.start,end=exact?.end||row.end;
  if(!start||!end)return {...base,state:'unresolved'};
  return {...base,state:'assignment',schedule:{start,end,location:row.terminal,mealDot:row.mealDot}};
@@ -8134,10 +8138,10 @@ function fillShiftFromCrewBook(skipHolidayPrompt){
   const key=normalizeCrewBookKey(raw);
   if(skipHolidayPrompt!==true){const offer=go203ShiftHolidayOffer(key,date);if(offer&&showGo203ShiftHolidayOffer(offer))return}
   const hit=crewBookLookupJobV8(key,date);
-  if(!hit){clearCrewBookShiftAutofillFields();showCrewBookLookupWarning(isHolidayCrewKey(key)?(GO203_OFFICIAL_HOLIDAY_DATES[date]?`${key} has no verified H-job schedule for ${date}. You can enter actual times manually.`:`Holiday assignment ${key} is only available for a supported holiday date.`):`Assignment ${key} is not in the verified Crew Book dataset.`);return}
+  if(!hit){clearCrewBookShiftAutofillFields();if(isHolidayCrewKey(key)&&GO203_OFFICIAL_HOLIDAY_DATES[date]){const release=document.getElementById('crewBookReleaseTime');if(release)release.value='';calculatePreview();}showCrewBookLookupWarning(isHolidayCrewKey(key)?(GO203_OFFICIAL_HOLIDAY_DATES[date]?`${key} has no verified H-job schedule for ${date}. You can enter actual times manually.`:`Holiday assignment ${key} is only available for a supported holiday date.`):`Assignment ${key} is not in the verified Crew Book dataset.`);return}
   if(hit.source==='holiday'){
     if(hit.officialHJob){
-      if(hit.state!=='assignment'||!hit.schedule){showCrewBookLookupWarning(`${hit.key} requires an official schedule confirmation for ${date}; enter your actual times manually.`);return}
+      if(hit.state!=='assignment'||!hit.schedule){clearCrewBookShiftAutofillFields();const release=document.getElementById('crewBookReleaseTime');if(release)release.value='';calculatePreview();showCrewBookLookupWarning(`${hit.key} requires an official schedule confirmation for ${date}; enter your actual times manually.`);return}
       document.getElementById('assignment').value=hit.key;setLocationUI(hit.schedule.location||hit.job.terminal);
       document.getElementById('start').value=hit.schedule.start;document.getElementById('end').value=hit.schedule.end;
       // Do not silently infer paid meal entitlement from a printed meal dot.
