@@ -2193,7 +2193,7 @@ html[data-theme="dark"] #shiftForm .entry-has-values .entry-fold-sub{color:#a9d7
       <div id="accountOnboardingPanel" class="account-onboarding" style="display:none">
         <div class="rc9c-welcome-hero">
           <div class="rc9c-brand"><img src="./icons/icon-192.png" alt=""><div><strong>Engineer Pay Log</strong><span>Built for LIRR Engineers</span></div></div>
-          <h2>New Year.<br>New Time Book.</h2>
+          <h2 id="rc9cWelcomeHeadline">New Year.<br>New Time Book.</h2>
           <p class="rc9c-tagline">Your jobs. Your hours. Your earnings.</p>
           <div class="rc9c-trial"><strong>30 days free</strong><span>No credit card required.<br>$5/month for continued full access.</span></div>
           <div class="rc9c-actions">
@@ -6933,7 +6933,31 @@ function yardJobOperatesOnDayV8(key,day,date='',options={}){
   if(ds.source==='go203-stage-adapter'){const active=Array.isArray(job.activeDays)?job.activeDays:Object.keys(job.days||{});return active.includes(day)}
   const limited=CREW_BOOK_YARD_LIMITED_DAYS[k];return limited?limited.includes(day):!!job;
 }
+// RC11: GO 203 Road & Yard Rev. 1, printed pages 33–38. W = regular crew works; E = E/C; - = blank; ? = absent.
+// YE-31 14:00–22:00 confirmed by owner (printed release typo). No inference from blank cells about pay or entitlement.
+const GO203_RY_HOLIDAY_DATES=Object.freeze(['2026-11-26','2026-12-25','2027-01-01','2027-02-15']);
+const GO203_RY_HOLIDAY_ROWS=Object.freeze({"RF-1":"W---","YE-1":"EWWW","YE-2":"WE--","YE-3":"W-WW","YE-4":"EWE-","YE-5":"????","YE-12":"EWWW","YE-13":"-W--","YE-14":"W-WW","YE-17":"EWW-","YE-18":"WEW-","YE-19":"WEW-","YE-22":"W---","YE-23":"-W--","YE-24":"-W--","YE-30":"EWWW","YE-31":"WEW-","YE-32":"WEWW","YE-42":"EWWW","YE-43":"WEWW","YE-44":"W-WW","YE-50":"W---","YE-51":"-W--","YE-52":"-W--","YER-1":"-W-W","YER-2":"---W","YER-3":"W--W","YER-4":"---W","YER-5":"-W--","YFD-201":"-W--","YPD-131":"W---","YPD-401":"-WW-","YPD-402":"-W-W","YPD-403":"WE-W","YPR-1":"W-WW","CE-1":"EWW-","CE-2":"EWEW","CE-3":"-E-W","CER-1":"W--W","HMP-61":"EWWW","HMP-71":"WEWW","HMP-81":"-W--"});
+const GO203_RY_HOLIDAY_TIMES=Object.freeze({"CE-1":["07:00","15:00"],"CE-2":["15:00","23:00"],"CE-3":["23:00","07:00"],"RF-1":["08:00","16:00"],"YE-1":["08:00","16:00"],"YE-2":["10:00","19:00"],"YE-3":["15:59","23:59"],"YE-4":["23:59","09:58"],"YE-5":["19:00","03:00"],"YE-12":["06:00","14:00"],"YE-13":["14:00","22:00"],"YE-14":["22:00","06:00"],"YE-17":["06:00","14:00"],"YE-18":["14:00","22:00"],"YE-19":["22:00","06:00"],"YE-22":["06:00","14:00"],"YE-23":["08:00","16:00"],"YE-24":["15:59","23:59"],"YE-30":["06:00","14:00"],"YE-31":["14:00","22:00"],"YE-32":["22:00","06:00"],"YE-42":["06:00","14:00"],"YE-43":["14:00","22:00"],"YE-44":["22:00","06:00"],"YE-50":["07:00","17:59"],"YE-51":["11:00","19:30"],"YE-52":["06:30","16:29"],"HMP-61":["08:01","18:00"],"HMP-71":["16:01","02:00"],"HMP-81":["00:01","10:00"],"YFD-201":["06:00","16:00"],"YPD-131":["06:45","18:44"],"YPD-401":["05:00","14:00"],"YPD-402":["13:00","22:00"],"YPD-403":["21:00","06:00"]});
+function go203RoadYardHoliday(key,date,options={}){
+  const k=normalizeCrewBookKey(key),i=GO203_RY_HOLIDAY_DATES.indexOf(date);
+  if(i<0||(!isYardCrewKey(k)&&!isYardReliefKey(k)))return null;
+  const code=GO203_RY_HOLIDAY_ROWS[k]?.[i]||'?',ds=crewBookRoadYardDatasetForDate(date,options),job=ds.jobs?.[k]||null,relief=isYardReliefKey(k);
+  let status=code==='W'?'Regular crew assigned to work':code==='E'?'Regular crew off — covered by Extra Crew':code==='-'?'No holiday work indicated':'Not listed in the holiday table';
+  let schedule=null;
+  if(code==='W'||code==='E'){
+    if(relief)status='Relief crew assigned to work — covered job requires manual confirmation';
+    else if(ds.source!=='go203-stage-adapter'||!job)status+=' — active GO 203 schedule unavailable; confirm manually';
+    else {
+      const times=GO203_RY_HOLIDAY_TIMES[k],day= k==='YE-1'?'sunday':crewBookDayForDate(date),published=job.daySchedules?.[day];
+      // Do not overwrite a later staged revision or invent a missing schedule.
+      if(times&&published?.start===times[0]&&published?.end===times[1])schedule={...published,start:times[0],end:times[1],paysMeal:false};
+      else status+=' — schedule differs from reviewed source; confirm manually';
+    }
+  }
+  return {key:k,code,status,schedule,job,relief};
+}
 function resolveYardJobV8(key,day,date='',options={}){
+  const holiday=go203RoadYardHoliday(key,date,options);if(holiday)return holiday.schedule;
   const k=normalizeCrewBookKey(key),ds=crewBookRoadYardDatasetForDate(date,options),job=ds.jobs?.[k];
   if(!job||!yardJobOperatesOnDayV8(k,day,date,options))return null;
   if(ds.source==='go203-stage-adapter'&&job.daySchedules?.[day])return {...job.daySchedules[day],paysMeal:false};
@@ -7079,7 +7103,7 @@ function crewBookLookupJobV8(input,date){
   }
   if(isHolidayCrewKey(key))return crewBookLookupOfficialHolidayH(key,date);
   if(/^\d+$/.test(key)){const rev=crewBookPassengerRevision(date),job=rev.jobs[key],schedule=resolvePassengerJobV8(key,date,day);return job?{key,day,source:'passenger',revision:rev,job,schedule}:null}
-  if(isYardCrewKey(key)){const job=crewBookRoadYardJobDefinition(key,date),schedule=resolveYardJobV8(key,day,date),revision=crewBookRoadYardRevision(date);return job?{key,day,source:'yard',revision,job,schedule}:null}
+  if(isYardCrewKey(key)){const job=crewBookRoadYardJobDefinition(key,date),holiday=go203RoadYardHoliday(key,date),schedule=resolveYardJobV8(key,day,date),revision=crewBookRoadYardRevision(date);return job||holiday?{key,day,source:'yard',revision,job,schedule,roadYardHoliday:holiday}:null}
   return null
 }
 
@@ -7312,6 +7336,7 @@ function jobCompareReliefCrewDefinition(key,date){
 function jobCompareResolveReliefCrewForDay(key,date){
   const info=jobCompareReliefCrewDefinition(key,date);if(!info)return null;
   const day=crewBookDayForDate(date),coveredKey=info.map?.[day]||null;
+  const holiday=info.type==='yard'?go203RoadYardHoliday(key,date):null;if(holiday)return {hit:{key:info.key,day,source:info.source,revision:info.revision,reliefCrew:true,reliefMap:info.map,coveredKey:null,job:null,roadYardHoliday:holiday},schedule:null,state:holiday.code==='W'?'unresolved':'off'};
   if(!coveredKey)return {hit:{key:info.key,day,source:info.source,revision:info.revision,reliefCrew:true,reliefMap:info.map,coveredKey:null,job:null},schedule:null,state:'off'};
   if(info.type==='yard'){const normalized=normalizeCrewBookKey(coveredKey),job=crewBookRoadYardJobDefinition(normalized,date),schedule=resolveYardReliefCoveredJobV8(normalized,day,date);return {hit:{key:info.key,day,source:info.source,revision:info.revision,reliefCrew:true,reliefMap:info.map,coveredKey:normalized,job},schedule,state:schedule?'active':'off'}}
   const job=info.revision.jobs?.[String(coveredKey)],schedule=resolvePassengerJobV8(String(coveredKey),date,day);return {hit:{key:info.key,day,source:info.source,revision:info.revision,reliefCrew:true,reliefMap:info.map,coveredKey:String(coveredKey),job},schedule,state:schedule?'active':'off'};
@@ -7583,7 +7608,7 @@ function quickBrowseItems(date){
 function quickBrowseSort(a,b){const an=/^\d+$/.test(a.key),bn=/^\d+$/.test(b.key);if(an&&bn)return Number(a.key)-Number(b.key);if(an!==bn)return an?-1:1;return a.key.localeCompare(b.key,undefined,{numeric:true})}
 function quickBrowseMeta(item,date){
   if(item.type==='fatigue-relief')return `${jobCompareTimeLabel(item.job.start)}–${jobCompareTimeLabel(item.job.end)} · No meals · Cannot be owned`;
-  const stats=quickLookupWeeklyStats(item.key,date),earn=stats?`Weekly OT: ${fmtMinutes(stats.overtime)} • Paid meals: ${stats.meals}`:'No scheduled work in selected week';
+  const stats=quickLookupWeeklyStats(item.key,date),earn=stats?`Weekly OT: ${fmtMinutes(stats.overtime)} • Paid meals: ${stats.meals}`:'Weekly schedule unavailable or no scheduled work';
   if(item.type==='passenger'||item.type==='yard')return `Relief: ${quickBrowseDayPair(item.job?.relief)} • ${earn}`;
   if(item.type==='passenger-relief'||item.type==='yard-relief'){const covered=quickBrowseUnique(CREW_BOOK_DAYS.map(day=>item.map?.[day])),coverText=covered.length<=5?covered.join(', '):`${covered.slice(0,5).join(', ')} +${covered.length-5} more`;return `Relief: ${quickBrowseReliefDays(item.map)} • Covers: ${coverText||'—'} • ${earn}`}
   const x=item.job?.extra;return `${x?.start&&x?.end?`${jobCompareTimeLabel(x.start)}–${jobCompareTimeLabel(x.end)} • `:''}${earn}`;
@@ -7654,7 +7679,7 @@ function quickLookupWeeklyStats(key,date){
   if(!reliefInfo){const hit=crewBookLookupJobV8(normalized,date),days=Array.isArray(hit?.job?.relief)?hit.job.relief:[];days.forEach(day=>{const n=CREW_BOOK_DAYS.indexOf(day);if(n>=0)rest.add(n)})}
   let overtime=0,meals=0,worked=0;
   for(let i=0;i<7;i++){
-    const d=new Date(base);d.setDate(base.getDate()+i);const dayDate=isoLocal(d);const resolved=jobCompareResolveForDay(normalized,dayDate),x=resolved?.schedule;if(!reliefInfo&&(normalized==='7'&&resolved?.hit?.revision?.go==='203'?resolved.hit.job?.relief?.includes(CREW_BOOK_DAYS[i]):rest.has(i)))continue;if(!x?.start||!x?.end)continue;worked++;overtime+=Math.max(0,jobCompareDuration(x.start,x.end)-480);if(x.paysMeal)meals++;
+    const d=new Date(base);d.setDate(base.getDate()+i);const dayDate=isoLocal(d);const resolved=jobCompareResolveForDay(normalized,dayDate),x=resolved?.schedule,ry=resolved?.hit?.roadYardHoliday;if(ry){if(ry.code==='W'&&!x)return null;if(ry.code!=='W')continue;}if(!reliefInfo&&!ry&&(normalized==='7'&&resolved?.hit?.revision?.go==='203'?resolved.hit.job?.relief?.includes(CREW_BOOK_DAYS[i]):rest.has(i)))continue;if(!x?.start||!x?.end)continue;worked++;overtime+=Math.max(0,jobCompareDuration(x.start,x.end)-480);if(x.paysMeal)meals++;
   }
   return worked?{overtime,meals,worked}:null;
 }
@@ -7682,6 +7707,8 @@ function quickLookupReliefWeekHTML(key,date){
       main=`Job ${hit.coveredKey}`;sub=x.location||hit.job?.terminal||'Covered assignment';time=`${jobCompareTimeLabel(x.start)} – ${jobCompareTimeLabel(x.end)}`;timeSub=x.paysMeal?'Pays meal':'No paid meal';
     }else if(x&&hit){
       main=`Job ${hit.key||key}`;sub=x.location||hit.job?.terminal||'Assignment';time=`${jobCompareTimeLabel(x.start)} – ${jobCompareTimeLabel(x.end)}`;timeSub=x.paysMeal?'Pays meal':'No paid meal';
+    }else if(hit?.roadYardHoliday){
+      main=hit.roadYardHoliday.status;sub='GO 203 Road & Yard Rev. 1 holiday table';time=hit.roadYardHoliday.code==='W'?'VERIFY':'—';
     }else if(hit?.source==='holiday'&&hit.state==='none'){
       main='Holiday — No assignment';sub='No published holiday assignment';time='OFF';
     }else if(hit?.source==='holiday'&&hit.state==='off'){
@@ -7825,6 +7852,7 @@ function go203ThanksgivingQuickLookupHTML(key,date){
  return `<article class="quick-lookup-card holiday-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-titleline"><div class="quick-lookup-job">${escapeHTML(title)}</div><div class="quick-lookup-source">Thanksgiving · Nov 26, 2026</div></div><div class="quick-lookup-state">${escapeHTML(status)}</div></div>${clock}${visibleNote}${image}<div class="holiday-lookup-reminder">Check the latest holiday scratch sheet for changes.</div>${detailHTML}</article>`;
 }
 function quickLookupResultHTML(key,date){
+  const ry=go203RoadYardHoliday(key,date);if(ry){const x=ry.schedule;return `<article class="quick-lookup-card"><div class="quick-lookup-head"><div class="quick-lookup-job">${escapeHTML(ry.key)}</div><div class="quick-lookup-source">GO 203 Road &amp; Yard Rev. 1 · Holiday table</div><div class="quick-lookup-state">${escapeHTML(date)} · ${escapeHTML(ry.status)}</div></div>${x?`<div class="quick-lookup-grid"><div class="quick-lookup-fact"><div class="label">Report</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.start))}</div></div><div class="quick-lookup-fact"><div class="label">Release</div><div class="value">${escapeHTML(jobCompareTimeLabel(x.end))}</div></div></div>`:''}${ry.relief?quickLookupReliefWeekHTML(key,date):''}<p class="mini">Holiday staffing is not a determination of pay or entitlement. Confirm actual assignments with the scratch sheet.</p></article>`;}
   if(go203FatigueIsJob(key))return go203FatigueQuickLookupHTML(key,date);
   if(date===GO203_THANKSGIVING_DATE)return go203ThanksgivingQuickLookupHTML(key,date);
   if(isHolidayCrewKey(key)&&GO203_OFFICIAL_HOLIDAY_DATES[date]){const actual=crewBookLookupOfficialHolidayH(key,date);if(actual)return go203OfficialHQuickLookupHTML(key,date,actual)}
@@ -7995,7 +8023,7 @@ async function communityReact(noteId,reaction){
   await communityLoadForLookup(COMMUNITY_CONTEXT.jobKey,COMMUNITY_CONTEXT.date);
 }
 
-function runQuickJobLookup(showValidation=true){QUICK_JOB_LOOKUP_MODE='lookup';initQuickJobLookup();const raw=(document.getElementById('quickLookupJob')?.value||'').trim(),date=document.getElementById('quickLookupDate')?.value,result=document.getElementById('quickLookupResult'),note=document.getElementById('quickLookupSourceNote');if(!result)return;if(!raw||!date){if(showValidation)result.innerHTML='<div class="quick-lookup-error"><strong>Enter an assignment and date.</strong><br>Both are required for a date-aware Crew Book lookup.</div>';return}const key=normalizeCrewBookKey(raw);result.innerHTML=withCrewBookRenderScope(()=>quickLookupResultHTML(key,date));if(date!==GO203_THANKSGIVING_DATE)void communityLoadForLookup(key,date);if(note){const rev=crewBookPassengerRevision(date);note.innerHTML=date===GO203_THANKSGIVING_DATE?'<strong>Thanksgiving Day — November 26, 2026</strong> · GO 203 Rev. 2 holiday tables':`<strong>${escapeHTML(date)}</strong> · ${escapeHTML(crewBookRevisionLabel(rev,'Passenger'))}`;}}
+function runQuickJobLookup(showValidation=true){QUICK_JOB_LOOKUP_MODE='lookup';initQuickJobLookup();const raw=(document.getElementById('quickLookupJob')?.value||'').trim(),date=document.getElementById('quickLookupDate')?.value,result=document.getElementById('quickLookupResult'),note=document.getElementById('quickLookupSourceNote');if(!result)return;if(!raw||!date){if(showValidation)result.innerHTML='<div class="quick-lookup-error"><strong>Enter an assignment and date.</strong><br>Both are required for a date-aware Crew Book lookup.</div>';return}const key=normalizeCrewBookKey(raw);result.innerHTML=withCrewBookRenderScope(()=>quickLookupResultHTML(key,date));if(date!==GO203_THANKSGIVING_DATE)void communityLoadForLookup(key,date);if(note){const ry=go203RoadYardHoliday(key,date);if(ry){note.textContent=`${date} · GO 203 Road & Yard Rev. 1 holiday table`;return;}const rev=crewBookPassengerRevision(date);note.innerHTML=date===GO203_THANKSGIVING_DATE?'<strong>Thanksgiving Day — November 26, 2026</strong> · GO 203 Rev. 2 holiday tables':`<strong>${escapeHTML(date)}</strong> · ${escapeHTML(crewBookRevisionLabel(rev,'Passenger'))}`;}}
 
 
 function renderCrewBookAssistUI(){
@@ -8137,6 +8165,7 @@ function fillShiftFromCrewBook(skipHolidayPrompt){
   if(!raw){alert('Enter the job number first.');return}if(!date){alert('Select the date first.');return}
   const key=normalizeCrewBookKey(raw);
   if(skipHolidayPrompt!==true){const offer=go203ShiftHolidayOffer(key,date);if(offer&&showGo203ShiftHolidayOffer(offer))return}
+  const ry=go203RoadYardHoliday(key,date);if(ry&&(!ry.schedule||(ry.code==='E'&&document.getElementById('shiftType')?.value==='Own'))){clearCrewBookShiftAutofillFields();const release=document.getElementById('crewBookReleaseTime');if(release)release.value='';calculatePreview();showCrewBookLookupWarning(`${ry.key}: ${ry.status}. Enter actual assignment and times manually.`);return;}
   const hit=crewBookLookupJobV8(key,date);
   if(!hit){clearCrewBookShiftAutofillFields();if(isHolidayCrewKey(key)&&GO203_OFFICIAL_HOLIDAY_DATES[date]){const release=document.getElementById('crewBookReleaseTime');if(release)release.value='';calculatePreview();}showCrewBookLookupWarning(isHolidayCrewKey(key)?(GO203_OFFICIAL_HOLIDAY_DATES[date]?`${key} has no verified H-job schedule for ${date}. You can enter actual times manually.`:`Holiday assignment ${key} is only available for a supported holiday date.`):`Assignment ${key} is not in the verified Crew Book dataset.`);return}
   if(hit.source==='holiday'){
@@ -8168,6 +8197,7 @@ function applyMyJob(){
   if(!date){alert('Select a date first.');return}
   const day=crewBookDayForDate(date),dayLabel=day[0].toUpperCase()+day.slice(1);
 
+  if(crewBookAssistEnabled()){const owner=normalizeCrewBookKey(j.type==='relief'?j.reliefCrewNumber:j.assignment),ry=go203RoadYardHoliday(owner,date);if(ry){if(ry.code!=='W'||!ry.schedule){clearCrewBookShiftAutofillFields();const release=document.getElementById('crewBookReleaseTime');if(release)release.value='';calculatePreview();showCrewBookLookupWarning(`${ry.key}: ${ry.status}. Confirm actual assignment and enter times manually.`);return;}document.getElementById('assignment').value=owner;setLocationUI(ry.schedule.location||ry.job.terminal);document.getElementById('start').value=ry.schedule.start;document.getElementById('end').value=ry.schedule.end;const pay=document.getElementById('paysMealFlag');if(pay)pay.checked=false;setShiftTypeUI('Own');calculatePreview();return;}}
   if(crewBookAssistEnabled()&&crewBookIsLaborDay2026(date)){
     const ownerKey=normalizeCrewBookKey(j.type==='relief'?j.reliefCrewNumber:j.assignment);
     if(/^\d+$/.test(ownerKey)){
@@ -10417,7 +10447,21 @@ function accountShouldShowOnboarding(){
   if(accountHasLegacyDataToMigrate())return false;
   return true;
 }
+// Production preflight: switch campaign copy on February 1, 2027, Eastern time.
+function rc9cWelcomeHeadlineForDate(now=new Date()){
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric'}).formatToParts(now);
+  const year=Number(parts.find(p=>p.type==='year')?.value),month=Number(parts.find(p=>p.type==='month')?.value);
+  return year>2027||(year===2027&&month>=2)?'More than a digital time book.':'New Year.<br>New Time Book.';
+}
+function rc9cRefreshWelcomeHeadline(){
+  const heading=document.getElementById('rc9cWelcomeHeadline');if(!heading)return;
+  const next=rc9cWelcomeHeadlineForDate();if(heading.innerHTML!==next)heading.innerHTML=next;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rc9cRefreshWelcomeHeadline()});
+window.addEventListener('pageshow',rc9cRefreshWelcomeHeadline);
+setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('accountOnboardingPanel')?.style.display==='block')rc9cRefreshWelcomeHeadline()},60000);
 function accountShowOnboarding(){
+  rc9cRefreshWelcomeHeadline();
   const gate=document.getElementById('accountGate');if(gate)gate.style.display='flex';
   const checking=document.getElementById('accountGateChecking');if(checking)checking.style.display='none';
   const form=document.getElementById('accountGateForm');if(form)form.style.display='block';
